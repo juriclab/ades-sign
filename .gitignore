@@ -3,4 +3,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ruff_cache/
+src/ades_sign/version.py
 dist/

@@ -1,10 +1,10 @@
-# Publish to PyPI when a tag vX.Y.Z is pushed, through PyPI's trusted publishing (no token is stored anywhere).
-# The tag must match src/ades_sign/version.py.
+# Publish to PyPI when a version tag (v and a digit: vX.Y.Z) is pushed, through PyPI's trusted publishing (no token
+# is stored anywhere). The package's version is the tag's (hatch-vcs).
 name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]*"]
 
 permissions:
   contents: read
@@ -16,13 +16,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0  # the tags, for the version
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - name: The tag is the package's version
-        run: |
-          version=$(uv run --no-project python -c "exec(open('src/ades_sign/version.py').read()); print(__version__)")
-          test "$GITHUB_REF_NAME" = "v$version" || { echo "tag $GITHUB_REF_NAME is not v$version"; exit 1; }
       - run: uv run --extra test pytest
       - run: uv build
+      - name: The package's version is the tag's
+        run: |
+          ls dist
+          test -f "dist/ades_sign-${GITHUB_REF_NAME#v}.tar.gz" || { echo "not version ${GITHUB_REF_NAME#v}"; exit 1; }
       - run: uvx twine check --strict dist/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:

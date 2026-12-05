@@ -87,9 +87,10 @@ uvx ruff check && uvx ruff format --check
 CI (`.github/workflows/ci.yml`) runs the tests on Python 3.11 to 3.14 (and on macOS and Windows), ruff, and a build
 check, on every push to `main` and every pull request.
 
-To release: set the version in `src/ades_sign/version.py`, commit, then tag and push it
-(`git tag -a vX.Y.Z -m "ades-sign X.Y.Z" && git push origin vX.Y.Z`). The release workflow checks that the tag is the
-version, runs the tests, builds, and publishes to PyPI through trusted publishing: no token is stored anywhere.
+The version comes from git: the latest tag `vX.Y.Z` (between tags, a development version after it). To release,
+tag the commit and push the tag: `git tag -a vX.Y.Z -m "ades-sign X.Y.Z" && git push origin vX.Y.Z`. Any tag of
+`v` and a digit starts the release workflow: it runs the tests, builds (the version is the tag's), checks that, and
+publishes to PyPI through trusted publishing: no token is stored anywhere.
 
 Change SPEC.md first, then the code: `src/ades_sign/core.py` implements it. The tests include RFC 10073's own test
 vector for the composite (`tests/data/rfc10073-mldsa65-ed25519.json`).

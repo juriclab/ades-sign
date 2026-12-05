@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
@@ -38,8 +38,13 @@ Source = "https://github.com/juriclab/ades-sign"
 Specification = "https://github.com/juriclab/ades-sign/blob/main/SPEC.md"
 Issues = "https://github.com/juriclab/ades-sign/issues"
 
+# The version is the latest tag vX.Y.Z; between tags, the next version as a development release
+# (X.Y.(Z+1).devN+g<commit>). The build writes it to src/ades_sign/version.py, which is not in git.
 [tool.hatch.version]
-path = "src/ades_sign/version.py"
+source = "vcs"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/ades_sign/version.py"
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "SPEC.md", "README.md", "LICENSE"]
