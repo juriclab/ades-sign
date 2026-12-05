@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ades-sign"
+dynamic = ["version"]
+description = "Signatures embedded in ADES PSV files (X-ADES-SIG): Ed25519, ML-DSA-65 and RFC 10073's composite"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+dependencies = ["cryptography>=47"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+ades-sign = "ades_sign.cli:main"
+
+[project.urls]
+Source = "https://github.com/juriclab/ades-sign"
+
+[tool.hatch.version]
+path = "src/ades_sign/version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ades_sign"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120

@@ -1,0 +1,21 @@
+# version=2022
+# observatory
+! mpcCode 500
+! name Example Observatory
+# submitter
+! name A. Astronomer
+! institution Example University
+# observers
+! name A. Astronomer
+# measurers
+! name A. Astronomer
+# telescope
+! design Reflector
+! aperture 1.0
+! detector CCD
+# comment
+! line A made-up file for testing: the observations are not real.
+permID |mode|stn|obsTime                 |ra          |dec         |rmsRA |rmsDec|astCat|mag   |rmsMag|band
+  12345| CCD|500|2026-01-10T03:00:00.000Z| 10.00000000| 20.00000000|0.1000|0.1000| Gaia3|19.500|0.0500|   G
+  12345| CCD|500|2026-01-10T03:30:00.000Z| 10.01000000| 20.00500000|0.1000|0.1000| Gaia3|19.520|0.0500|   G
+  12345| CCD|500|2026-01-11T03:00:00.000Z| 10.24000000| 20.12000000|0.1000|0.1000| Gaia3|19.480|0.0500|   G
