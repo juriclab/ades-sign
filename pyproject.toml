@@ -10,6 +10,21 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
+authors = [{name = "Mario Juric"}]
+keywords = ["ADES", "astrometry", "minor planets", "signatures", "Ed25519", "ML-DSA", "post-quantum"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Security :: Cryptography",
+]
 dependencies = ["cryptography>=47"]
 
 [project.optional-dependencies]
@@ -20,9 +35,14 @@ ades-sign = "ades_sign.cli:main"
 
 [project.urls]
 Source = "https://github.com/juriclab/ades-sign"
+Specification = "https://github.com/juriclab/ades-sign/blob/main/SPEC.md"
+Issues = "https://github.com/juriclab/ades-sign/issues"
 
 [tool.hatch.version]
 path = "src/ades_sign/version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "SPEC.md", "README.md", "LICENSE"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ades_sign"]

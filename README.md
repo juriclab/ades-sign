@@ -14,10 +14,12 @@ You can check a signature by hand with `grep` and `openssl`; SPEC.md shows how.
 ## Install
 
 ```sh
-pip install "ades-sign @ git+https://github.com/juriclab/ades-sign@v0.3.0"
+uv tool install ades-sign    # or: pipx install ades-sign, or pip install ades-sign
 ```
 
-It needs Python 3.11 or later and pyca `cryptography` 47 or later.
+It needs Python 3.11 or later and pyca `cryptography` 47 or later. Install the command in an environment of its own
+(as `uv tool` and `pipx` do), not in one shared with many other packages: any package installed there could run code
+in a process that holds your private key.
 
 ## Use
 
@@ -81,6 +83,13 @@ uv venv && uv pip install -e ".[test]"
 .venv/bin/python -m pytest
 uvx ruff check && uvx ruff format --check
 ```
+
+CI (`.github/workflows/ci.yml`) runs the tests on Python 3.11 to 3.14 (and on macOS and Windows), ruff, and a build
+check, on every push to `main` and every pull request.
+
+To release: set the version in `src/ades_sign/version.py`, commit, then tag and push it
+(`git tag -a vX.Y.Z -m "ades-sign X.Y.Z" && git push origin vX.Y.Z`). The release workflow checks that the tag is the
+version, runs the tests, builds, and publishes to PyPI through trusted publishing: no token is stored anywhere.
 
 Change SPEC.md first, then the code: `src/ades_sign/core.py` implements it. The tests include RFC 10073's own test
 vector for the composite (`tests/data/rfc10073-mldsa65-ed25519.json`).
