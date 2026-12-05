@@ -17,7 +17,9 @@ X-ADES-SIG by the context `X-ADES-SIG:v1` (see Algorithms). Signing a digest of 
 only short messages, such as a hardware key store, sign files of any size.
 
 Anything a signer wants signed (who signed, when, with what settings) goes in ordinary comment lines before
-signing. They are part of the signed message like any other line.
+signing, at the end of the first `# comment` block, so they are just before the signature block. They are part of the
+signed message like any other line, and a verifier shows the lines of the first `# comment` block before the
+signature block.
 
 ## Algorithms
 

@@ -14,7 +14,7 @@ You can check a signature by hand with `grep` and `openssl`; SPEC.md shows how.
 ## Install
 
 ```sh
-pip install "ades-sign @ git+https://github.com/juriclab/ades-sign@v0.2.0"
+pip install "ades-sign @ git+https://github.com/juriclab/ades-sign@v0.3.0"
 ```
 
 It needs Python 3.11 or later and pyca `cryptography` 47 or later.
@@ -51,8 +51,9 @@ Verify a file:
 ades-sign verify obs.signed.psv --keylist keys.json [--policy policy.json]
 ```
 
-It prints `VALID` or `INVALID` with every signature found and the digest the signatures sign, which identifies the
-signed file. It exits with status 1 if a file is not valid, and 2 on an error (a missing file, a bad key list or
+It prints `VALID` or `INVALID` with the comment lines just before the signature block (where a signer puts what
+it wants signed: who signed, when, with what settings), the digest the signatures sign, which identifies the signed
+file, and every signature found. It exits with status 1 if a file is not valid, and 2 on an error (a missing file, a bad key list or
 policy). By default a file is valid if a current key of the list
 signed it. A policy can name the signers required instead (SPEC.md, Verification).
 

@@ -103,7 +103,8 @@ class Verification:
         """The result as lines of text, with any text from the file escaped (printable)."""
         if self.error:
             return [f"malformed: {printable(self.error)}"]
-        report = [f"digest: sha512 {self.digest.hex()}"]
+        report = [f"comment: {printable(x)}" for x in self.comments]  # what the signer had to say, signed
+        report.append(f"digest: sha512 {self.digest.hex()}")
         for i, r in enumerate(self.requirements, 1):
             role = f"a current {r.require['role']} key" if "role" in r.require else "any current key"
             want = f"required {i}, {role} ({', '.join(r.require.get('algs', ['any algorithm']))})"

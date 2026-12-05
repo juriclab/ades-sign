@@ -62,6 +62,7 @@ def test_signature_catches_tampering(signed, tmp_path, capsys):
     data, d, _ = signed
     ok, out = verified(data, d, tmp_path, capsys)
     assert ok and f"required 1, {ACCEPTED}: signature 1 (survey-test, survey, mldsa65-ed25519-sha512)" in out
+    assert "  comment: ! line A made-up" in out  # the signed comment lines, shown
     assert data.startswith(EXAMPLE[: EXAMPLE.index(b"permID")].rstrip(b"\n"))  # the block ends the "# comment" block
     assert b"! line X-ADES-SIG:1:alg:mldsa65-ed25519-sha512\n! line X-ADES-SIG:1:001:" in data
     assert b"! line X-ADES-SIG:1:060:" in data and b"! line X-ADES-SIG:1:061:" not in data
