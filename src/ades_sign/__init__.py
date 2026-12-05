@@ -1,6 +1,7 @@
 """ades-sign: X-ADES-SIG signatures embedded in ADES PSV files (SPEC.md).
 
-The library: sign(data, [load_private(path, passphrase)]) adds signatures to a file's bytes;
+The library: sign(data, [load_private(path, passphrase)], {"claims": ...}) adds signatures, each with its own
+signed attributes, to a file's bytes;
 verify(data, load_keylist(path), policy) checks them and returns a Verification.
 """
 

@@ -25,6 +25,9 @@ def main(argv=None):
     s.add_argument("-k", "--key", action="append", required=True, metavar="KEYFILE",
                    help=f"a private key (PEM; repeat for more signatures); the passphrase of an encrypted key comes "
                         f"from {core.PASSPHRASE}, or is asked for")  # fmt: skip
+    s.add_argument("--claim", action="append", default=[], metavar="TOKEN",
+                   help="what the signature vouches for, signed with it (repeat for more claims); every signature "
+                        "also signs the time it is made")  # fmt: skip
     s.add_argument("--keylist", help="a key list: warn if a key is not a current key of it")
 
     v = sub.add_parser("verify", help="check the signatures of ADES PSV files")
@@ -61,12 +64,14 @@ def fail(message):
 def sign(a):
     if a.out == "-":
         return fail("sign: give a file to write, not '-'")
+    claims = core.checked_attrs({"claims": " ".join(a.claim)} if a.claim else {})  # before asking for a passphrase
     keys = private_keys(a.key)
     listed = core.load_keylist(a.keylist) if a.keylist else None
     for key in keys if listed is not None else []:
         if key.fingerprint not in listed or not core.current(listed[key.fingerprint]):
             print(f"WARNING: key {key.fingerprint} is not a current key of {a.keylist}", file=sys.stderr)
-    Path(a.out).write_bytes(core.sign(Path(a.psv).read_bytes(), keys))
+    attrs = {"time": f"{datetime.datetime.now(datetime.UTC):%Y-%m-%dT%H:%M:%SZ}", **claims}
+    Path(a.out).write_bytes(core.sign(Path(a.psv).read_bytes(), keys, attrs))
     return 0
 
 

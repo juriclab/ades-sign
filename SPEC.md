@@ -12,14 +12,25 @@ line. The signed message is the file's exact bytes, with every line that starts 
 else is changed: there is no normalisation of line endings or white space. The file must end with a line feed and
 contain no NUL byte.
 
-Every signature in a file signs the **digest**: the 64 bytes of the SHA-512 of the signed message, bound to
-X-ADES-SIG by the context `X-ADES-SIG:v1` (see Algorithms). Signing a digest of fixed size lets a signer that takes
-only short messages, such as a hardware key store, sign files of any size.
+The **digest** of the file is the 64 bytes of the SHA-512 of the signed message. It names the signed file: every
+signature covers it.
 
-Anything a signer wants signed (who signed, when, with what settings) goes in ordinary comment lines before
-signing, at the end of the first `# comment` block, so they are just before the signature block. They are part of the
-signed message like any other line, and a verifier shows the lines of the first `# comment` block before the
-signature block.
+A signature may also have **attribute** lines of its own (see Layout): what that signer states, such as when it
+signed and what it vouches for. Signature *n* signs the SHA-512 of the signed message followed by its attribute
+lines, in file order, each with its number removed (`! line X-ADES-SIG:a:<name>:<value>` and its line feed). A
+signature without attribute lines signs the file's digest itself. The 64 bytes a signature signs are bound to
+X-ADES-SIG by the context `X-ADES-SIG:v1` (see Algorithms); below, "the digest" a signature signs means them.
+Signing a digest of fixed size lets a signer that takes only short messages, such as a hardware key store, sign
+files of any size.
+
+The signed message never holds a line that starts `! line X-ADES-SIG:`, as those are what was removed, so no line
+can pass from the file to the attributes or back. Each signature's attributes are signed by it alone: a signer can
+add a signature with attributes of its own to a file already signed, without changing the others.
+
+Anything every signer signs (who made the file, with what settings) can also go in ordinary comment lines before
+the first signature, at the end of the first `# comment` block, so they are just before the signature block. They
+are part of the signed message like any other line, and a verifier shows the lines of the first `# comment` block
+before the signature block.
 
 ## Algorithms
 
@@ -40,8 +51,9 @@ same key for any other purpose is not an X-ADES-SIG signature.
   (0x0d is the length of the context), ML-DSA-65 with the context `COMPSIG-MLDSA65-Ed25519-SHA512` and Ed25519
   plainly. The signature is the ML-DSA-65 signature followed by the Ed25519 one, 3,373 bytes. Its parts sign `M'`,
   never the digest itself, so neither is a signature of the file by a key of its own. In the RFC's terms the
-  composite signs the signed message, with the context `X-ADES-SIG:v1`: an implementation of RFC 10073 checks it
-  given the signed message (it computes the digest itself), or given the digest through a prehash interface.
+  composite signs the signed message followed by the signature's attribute lines (as above), with the context
+  `X-ADES-SIG:v1`: an implementation of RFC 10073 checks it given those bytes (it computes the digest itself), or
+  given the digest through a prehash interface.
 
 The prehashed variants Ed25519ph and HashML-DSA are not used: RFC 8032 advises against Ed25519ph, and RFC 10073
 does its own hashing with pure ML-DSA, as X-ADES-SIG does.
@@ -60,6 +72,8 @@ block.)
 ! line X-ADES-SIG:v1
 ! line X-ADES-SIG:1:key:<fingerprint>
 ! line X-ADES-SIG:1:alg:ed25519
+! line X-ADES-SIG:1:a:time:2026-12-05T18:00:00Z
+! line X-ADES-SIG:1:a:claims:detections-in-db linkages-checked
 ! line X-ADES-SIG:1:001:<base64>
 ! line X-ADES-SIG:1:002:<base64>
 ! line X-ADES-SIG:2:key:<fingerprint>
@@ -75,7 +89,14 @@ block.)
   separated by spaces or tabs, and the `!` lines after it. A file to be signed must have one.
 - `<n>` numbers a signature: a positive integer of at most four digits, unique in the file. It is not signed, so
   signatures can be renumbered, removed, added or merged from other copies of the file freely.
-- Each signature is a `key` line, an `alg` line, then its signature lines. A signature's lines are contiguous.
+- Each signature is a `key` line, an `alg` line, its attribute lines (any number, or none), then its signature
+  lines. A signature's lines are contiguous.
+- An attribute line is `X-ADES-SIG:<n>:a:<name>:<value>`. `<name>` is a lowercase letter, then up to 39 lowercase
+  letters, digits and hyphens, and appears once in a signature. `<value>` is printable ASCII (space to `~`, colons
+  included) that neither starts nor ends with a space. Two names are defined; any other is shown and not checked:
+  - `time`: when the signer signed, by its own clock, in UTC: `YYYY-MM-DDTHH:MM:SSZ`.
+  - `claims`: what the signer vouches for, as tokens (letters, digits, `.`, `_` and `-`) separated by single
+    spaces. Whoever publishes a key list says what its tokens mean.
 - `<fingerprint>`: 64 hex digits, the SHA-256 of the key's DER SubjectPublicKeyInfo. For a composite key, that of
   RFC 10073 (algorithm `1.3.6.1.5.5.7.6.48`, no parameters; the ML-DSA-65 public key followed by the Ed25519 one).
 - `alg` names the signature's algorithm, so that people reading the file can see it. It is not signed, and it must
@@ -83,12 +104,17 @@ block.)
   invalid.
 - The signature, in canonical standard base64 (RFC 4648, with padding, and unused bits zero), in chunks of 76
   characters (as in MIME, RFC 2045) but the last, numbered `001`, `002`, ... in order with no gaps.
-- Each line of the block is exactly as shown, ending in a bare line feed: no carriage return, no other white space.
+- Each line of the block is exactly as shown, ending in a bare line feed: no carriage return, no other white space (but the
+  spaces inside an attribute's value).
 - Every `X-ADES-SIG` line must be in this block. A line elsewhere, a broken block, a file not ending with a line
   feed, or a NUL byte anywhere makes the file malformed, and invalid.
 
-Every value is within the ADES limit of 100 characters (`X-ADES-SIG:9999:001:` and 76 characters is 96). An Ed25519
-signature takes 2 lines, an ML-DSA-65 signature 59, a composite 60 (plus the `key` and `alg` lines).
+Every value is within the ADES limit of 100 characters (`X-ADES-SIG:9999:001:` and 76 characters is 96); a longer
+attribute line makes the file malformed. An Ed25519 signature takes 2 lines, an ML-DSA-65 signature 59, a composite
+60 (plus the `key` and `alg` lines, and any attribute lines).
+
+Attribute lines were added to version 1 in ades-sign 0.5.0. A file without them is exactly as before; a verifier
+older than that calls a file with them malformed.
 
 ## Keys
 
@@ -118,25 +144,27 @@ a passphrase (PBES2: scrypt with N = 2^17, r = 8, p = 1, and AES-256-CBC), unles
 
 1. If the file is malformed, it is **invalid**.
 2. Each signature is checked on its own. It is valid if its fingerprint is in the key list, its `alg` line names
-   that key's algorithm, and it verifies with the list's public key and algorithm. The algorithm used is always the
-   list's: the `alg` line is only checked against it.
+   that key's algorithm, and it verifies (over the digest it signs, its attributes included) with the list's public
+   key and algorithm. The algorithm used is always the list's: the `alg` line is only checked against it.
 3. A **policy** names the signatures required: at least one, each by a current key of a given role (or of any) with
-   one of the algorithms accepted (or any). The default requires one: a valid signature by any current key of the
-   list.
+   one of the algorithms accepted (or any), and claiming given claims (or none in particular). The default requires
+   one: a valid signature by any current key of the list.
 4. The file is **valid** if and only if every requirement is met, each by a signature of its own, and no two by
    the same key.
 5. Every other signature (invalid, by an unknown, expired or retired key, or not required) is reported, and changes
    nothing.
 
 So stripping a required signature, changing any byte of the signed message, changing a required signature's `alg`
-line or its base64, or removing half of a composite makes the file invalid; adding, removing or renumbering any
-other signature does not change the result.
+line, attribute lines or base64, or removing half of a composite makes the file invalid; adding, removing or
+renumbering any other signature does not change the result.
 
-A policy is a JSON object whose only field is `require`, a list of requirements; each has an optional `role` and
-an optional `algs` (a list of algorithms), and nothing else:
+A policy is a JSON object whose only field is `require`, a list of requirements; each has an optional `role`, an
+optional `algs` (a list of algorithms) and an optional `claims` (a list of claim tokens, every one of which the
+signature's `claims` attribute must hold), and nothing else:
 
 ```json
-{"require": [{"role": "example-survey", "algs": ["ed25519", "mldsa65-ed25519-sha512", "ml-dsa-65"]}]}
+{"require": [{"role": "example-survey", "algs": ["ed25519", "mldsa65-ed25519-sha512", "ml-dsa-65"],
+              "claims": ["detections-in-db"]}]}
 ```
 
 A verifier refuses a policy that is not so, or that requires nothing (which would make any file valid).
@@ -149,20 +177,24 @@ rewrite what it prints.
 For signature 1, an Ed25519 key whose public key is in `ed.pem` (from the key list):
 
 ```sh
-LC_ALL=C grep -av '^! line X-ADES-SIG:' file.psv | openssl dgst -sha512 -binary > digest
+LC_ALL=C grep -av '^! line X-ADES-SIG:' file.psv > msg
+LC_ALL=C grep -a '^! line X-ADES-SIG:1:a:' file.psv | cut -d: -f1,3- >> msg
+openssl dgst -sha512 -binary msg > digest
 { printf 'X-ADES-SIG:v1\000'; cat digest; } > m
 LC_ALL=C grep -a '^! line X-ADES-SIG:1:[0-9]' file.psv | cut -d: -f4 | base64 -d > sig
 openssl pkeyutl -verify -pubin -inkey ed.pem -rawin -in m -sigfile sig
 ```
 
-The colon after `1` keeps signature 1 from matching signature 10, and `[0-9]` picks its signature lines.
+The second line appends signature 1's attribute lines (none, if it has none) without their number: `cut` keeps
+`! line X-ADES-SIG` and everything from `a:` on, colons in the value included. The colon after `1` keeps signature
+1 from matching signature 10, and `[0-9]` picks its signature lines.
 `LC_ALL=C` and `-a` keep grep from treating the file as binary, which would make it stop reading (at a NUL byte,
 say) and drop the rest of the file. This checks the signature only, not the format (a NUL byte, the block's place,
 the final line feed) nor whether the key is current: `ades-sign verify` does all of it. An ML-DSA-65 signature is
 checked over `digest`, with the context `X-ADES-SIG:v1`, with OpenSSL 3.5 or later.
 
-For the Ed25519 part of a composite signature 1, whose public key is in `composite.pem`, after the first line
-above (the 12 bytes of `printf` before the key make it an Ed25519 public key):
+For the Ed25519 part of a composite signature 1, whose public key is in `composite.pem`, after the first three
+lines above (the 12 bytes of `printf` before the key make it an Ed25519 public key):
 
 ```sh
 { printf 'CompositeAlgorithmSignatures2025COMPSIG-MLDSA65-Ed25519-SHA512\015X-ADES-SIG:v1'; cat digest; } > m
@@ -176,10 +208,13 @@ with OpenSSL 3.5 or later.
 
 ## What a valid signature means
 
-That the signed message is the one a current key of the list signed (through its digest), and no more:
+That the signed message, with the signature's attributes, is the one a current key of the list signed (through
+its digest), and no more:
 
+- **Claims are the signer's word.** A `claims` attribute says what the key's holder vouches for, not that it is
+  so; it is worth what the process holding the key is worth.
 - **No freshness.** A signed file stays valid for as long as its key is current: it can be sent again, any time.
-  A signer that wants a time signed writes it in a comment line before signing.
+  A `time` attribute is when the signer says it signed, by its own clock.
 - **Retiring a key retires its signatures.** Every file a retired or expired key signed becomes invalid, whenever
   it was signed. That is the point for a compromised key; for a routine change of key, re-sign any file still in
   transit.
@@ -187,8 +222,8 @@ That the signed message is the one a current key of the list signed (through its
   not, until they expire. Verify with a current list.
 - **Post-quantum protection** needs a post-quantum key (`mldsa65-ed25519-sha512` or `ml-dsa-65`), and starts only
   once no current key of the required role is Ed25519 alone and the policy no longer accepts `ed25519`.
-- **The bytes are not unique.** The signature lines of a required signature are fixed by its signature, but its
-  number is not; other signatures can be added, removed or renumbered, and any signature by an unknown key carries
+- **The bytes are not unique.** The attribute and signature lines of a required signature are fixed by its
+  signature, but its number is not; other signatures can be added, removed or renumbered, and any signature by an unknown key carries
   whatever base64 it likes, unsigned. Re-signing changes the bytes too (ML-DSA signatures are randomised). To name a
   signed file, use its digest, which `ades-sign verify` prints, not a hash of the file.
 

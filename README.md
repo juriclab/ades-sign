@@ -42,10 +42,14 @@ Put the printed entry in a key list, `keys.json`:
 Sign a file. The passphrase comes from `ADES_SIGN_PASSPHRASE` or is asked for:
 
 ```sh
-ades-sign sign obs.psv obs.signed.psv -k example-2026a.pem --keylist keys.json
+ades-sign sign obs.psv obs.signed.psv -k example-2026a.pem --keylist keys.json --claim detections-in-db
 ```
 
-The file must have a `# comment` block; the signatures go at its end. Repeat `-k` for more signatures.
+The file must have a `# comment` block; the signatures go at its end. Repeat `-k` for more signatures. Each
+signature signs, with the file, attributes of its own: the time it was made and, with `--claim` (repeat it for
+more), what the signer vouches for. Claims are short tokens (letters, digits, `.`, `_`, `-`); whoever publishes the
+key list says what they mean. Another signer can add a signature with claims of its own later, without changing
+the others.
 
 Verify a file:
 
@@ -53,11 +57,15 @@ Verify a file:
 ades-sign verify obs.signed.psv --keylist keys.json [--policy policy.json]
 ```
 
-It prints `VALID` or `INVALID` with the comment lines just before the signature block (where a signer puts what
-it wants signed: who signed, when, with what settings), the digest the signatures sign, which identifies the signed
-file, and every signature found. It exits with status 1 if a file is not valid, and 2 on an error (a missing file, a bad key list or
-policy). By default a file is valid if a current key of the list
-signed it. A policy can name the signers required instead (SPEC.md, Verification).
+It prints `VALID` or `INVALID` with the comment lines just before the signature block (signed by every signer), the
+file's digest, which identifies the signed file, and every signature found, with its time and claims. It exits with
+status 1 if a file is not valid, and 2 on an error (a missing file, a bad key list or policy). By default a file is
+valid if a current key of the list signed it. A policy can name the signatures required instead, by role, algorithm
+and claims (SPEC.md, Verification):
+
+```json
+{"require": [{"role": "example-survey", "claims": ["detections-in-db"]}]}
+```
 
 A signed file must travel as unchanged bytes. Converting its line endings breaks the signature.
 
@@ -67,13 +75,14 @@ A signed file must travel as unchanged bytes. Converting its line endings breaks
 import ades_sign
 
 key = ades_sign.load_private("example-2026a.pem", passphrase)
-signed = ades_sign.sign(open("obs.psv", "rb").read(), [key])
+signed = ades_sign.sign(open("obs.psv", "rb").read(), [key], {"claims": "detections-in-db"})
 result = ades_sign.verify(signed, ades_sign.load_keylist("keys.json"))  # the default policy
 print(result.valid, *result.report(), sep="\n")
 ```
 
-`verify` returns a `Verification`: `valid`; `error` (why a file is malformed); the `digest`; each signature, with
-its key list entry and status; each requirement of the policy and the signature that met it; and the `comments`,
+`sign` adds only the attributes it is given (`{name: value}`; the command adds `time`). `verify` returns a
+`Verification`: `valid`; `error` (why a file is malformed); the file's `digest`; each signature, with its
+attributes, key list entry and status; each requirement of the policy and the signature that met it; and the `comments`,
 the lines of the first `# comment` block before the signature block. `report()` gives them as lines of text.
 
 ## Development

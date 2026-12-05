@@ -20,8 +20,8 @@ POLICY = {"require": [{"role": "survey", "algs": ["ed25519", core.COMPOSITE, "ml
 
 @pytest.fixture(scope="module")
 def signed(tmp_path_factory):
-    """The example signed with ades-sign by an encrypted composite key of the role "survey"; the path of a key list
-    holding that key and of a policy requiring it; and its private keys."""
+    """The example signed with ades-sign by an encrypted composite key of the role "survey", with two claims; the
+    path of a key list holding that key and of a policy requiring it; and its private keys."""
     d = tmp_path_factory.mktemp("signed")
     key = core.new_key(d / "key.pem", core.COMPOSITE, "a passphrase")
     (d / "keys.json").write_text(json.dumps({"keys": [core.key_entry(key, "survey-test", "survey", EXPIRES)]}))
@@ -37,6 +37,10 @@ def signed(tmp_path_factory):
             str(d / "key.pem"),
             "--keylist",
             str(d / "keys.json"),
+            "--claim",
+            "detections-in-db",
+            "--claim",
+            "linkages-checked",
         ]
         assert cli.main(args) == 0
     return (d / "out.psv").read_bytes(), d, key
@@ -61,10 +65,12 @@ def after_block(data, lines):
 def test_signature_catches_tampering(signed, tmp_path, capsys):
     data, d, _ = signed
     ok, out = verified(data, d, tmp_path, capsys)
-    assert ok and f"required 1, {ACCEPTED}: signature 1 (survey-test, survey, mldsa65-ed25519-sha512)" in out
+    assert ok and f"required 1, {ACCEPTED}: signature 1 (survey-test, survey, mldsa65-ed25519-sha512; time 20" in out
+    assert "; claims detections-in-db linkages-checked)" in out
     assert "  comment: ! line A made-up" in out  # the signed comment lines, shown
     assert data.startswith(EXAMPLE[: EXAMPLE.index(b"permID")].rstrip(b"\n"))  # the block ends the "# comment" block
-    assert b"! line X-ADES-SIG:1:alg:mldsa65-ed25519-sha512\n! line X-ADES-SIG:1:001:" in data
+    assert b"! line X-ADES-SIG:1:alg:mldsa65-ed25519-sha512\n! line X-ADES-SIG:1:a:time:20" in data
+    assert b"! line X-ADES-SIG:1:a:claims:detections-in-db linkages-checked\n! line X-ADES-SIG:1:001:" in data
     assert b"! line X-ADES-SIG:1:060:" in data and b"! line X-ADES-SIG:1:061:" not in data
     # One digit of a magnitude changed.
     assert not verified(data.replace(b"19.480", b"19.481"), d, tmp_path, capsys)[0]
@@ -136,15 +142,16 @@ def test_other_signatures_change_nothing(signed, tmp_path, capsys):
     # Renumbered, and with a signature by an unknown key added: still valid, the unknown one reported.
     extra = core.sign(data.replace(b"X-ADES-SIG:1:", b"X-ADES-SIG:7:"), [new_ed25519()])
     ok, out = verified(extra, d, tmp_path, capsys)
-    assert ok and "signature 7 (survey-test, survey, mldsa65-ed25519-sha512)" in out
+    assert ok and "signature 7 (survey-test, survey, mldsa65-ed25519-sha512; time" in out
     assert "other: signature 8 (" in out and ", alg line ed25519): unknown key" in out  # what the file says it is
     # A copy of the signature with its first character changed is reported, and changes nothing either.
     lines = [x for x in data.splitlines(keepends=True) if x.startswith(b"! line X-ADES-SIG:1:")]
     bogus = [x.replace(b"X-ADES-SIG:1:", b"X-ADES-SIG:2:") for x in lines]
     first = len(b"! line X-ADES-SIG:2:001:")
-    bogus[2] = bogus[2][:first] + (b"B" if bogus[2][first : first + 1] == b"A" else b"A") + bogus[2][first + 1 :]
+    bogus[4] = bogus[4][:first] + (b"B" if bogus[4][first : first + 1] == b"A" else b"A") + bogus[4][first + 1 :]
     ok, out = verified(after_block(data, bogus), d, tmp_path, capsys)
-    assert ok and "other: signature 2 (survey-test, survey, mldsa65-ed25519-sha512): mldsa65-ed25519-sha512 does" in out
+    assert ok and "other: signature 2 (survey-test, survey, mldsa65-ed25519-sha512; time" in out
+    assert "linkages-checked): mldsa65-ed25519-sha512 does not verify" in out
 
 
 def test_policies(signed, tmp_path, capsys):
@@ -175,6 +182,64 @@ def test_policies(signed, tmp_path, capsys):
         assert "policy: not at least one requirement" in capsys.readouterr().err
         with pytest.raises(ValueError, match="policy"):
             core.verify(data, core.load_keylist(tmp_path / "keys.json"), policy)
+
+
+def test_attributes(signed, tmp_path, capsys):
+    """Each signature signs its own attributes: a policy can require its claims, and a later signer's attributes
+    change nothing for the others."""
+    data, d, _ = signed
+    second = new_ed25519()
+    entries = json.loads((d / "keys.json").read_text())["keys"] + [core.key_entry(second, "other", "other", EXPIRES)]
+    (tmp_path / "keys.json").write_text(json.dumps({"keys": entries}))
+
+    def result(data, *require):
+        (tmp_path / "policy.json").write_text(json.dumps({"require": list(require)}))
+        return verified(data, tmp_path, tmp_path, capsys)
+
+    ok, out = result(data, {"role": "survey", "claims": ["linkages-checked"]})
+    assert ok and "required 1, a current survey key (any algorithm) claiming linkages-checked: signature 1" in out
+    assert not result(data, {"claims": ["orbits-fit"]})[0]  # a claim no signature makes
+    # A claim dropped, or the time removed: the signature no longer verifies.
+    ok, out = result(data.replace(b"detections-in-db linkages-checked", b"linkages-checked"), {})
+    assert not ok and "claims linkages-checked): mldsa65-ed25519-sha512 does not verify" in out
+    assert not result(without(data, b"! line X-ADES-SIG:1:a:time:"), {})[0]
+    # A second signer, later, with a claim of its own: both signatures stay valid, each with its own claims.
+    both = core.sign(data, [second], {"claims": "orbits-fit"})
+    ok, out = result(both, {"role": "survey", "claims": ["detections-in-db"]}, {"claims": ["orbits-fit"]})
+    assert ok and "signature 2 (other, other, ed25519; claims orbits-fit)" in out
+    # The second signature's claim moved to the first: neither verifies.
+    moved = both.replace(b"! line X-ADES-SIG:2:a:claims:orbits-fit\n", b"").replace(
+        b"! line X-ADES-SIG:1:a:claims:detections-in-db linkages-checked\n",
+        b"! line X-ADES-SIG:1:a:claims:detections-in-db linkages-checked orbits-fit\n",
+    )
+    assert not result(moved, {"claims": ["orbits-fit"]})[0]
+    # Attributes the signer cannot sign are refused before signing.
+    for attrs, message in (({"time": "2026-13-01T00:00:00Z"}, "not a time"), ({"claims": "a  b"}, "not tokens"),
+                           ({"Name": "x"}, "not a name"), ({"note": "x" * 82}, "100 characters")):  # fmt: skip
+        with pytest.raises(ValueError, match=message):
+            core.sign(data, [second], attrs)
+
+
+def attribute_moved(data):
+    """data with signature 1's time line after its first signature line."""
+    lines = data.splitlines(keepends=True)
+    i = next(i for i, x in enumerate(lines) if x.startswith(b"! line X-ADES-SIG:1:a:time:"))
+    lines.insert(i + 2, lines.pop(i))
+    return b"".join(lines)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (attribute_moved, "signature 1: a line out of place"),
+        (lambda d: d.replace(b":1:a:claims:", b":1:a:time:"), "attribute time appears twice"),
+        (lambda d: d.replace(b":1:a:claims:detections-in-db ", b":1:a:claims:detections-in-db  "), "not tokens"),
+    ],
+)
+def test_malformed_attributes(signed, tmp_path, capsys, change, message):
+    data, d, _ = signed
+    ok, out = verified(change(data), d, tmp_path, capsys)
+    assert not ok and "malformed: " in out and message in out
 
 
 def test_key_lists(signed, tmp_path, capsys):
