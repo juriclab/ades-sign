@@ -47,8 +47,8 @@ ades-sign sign obs.psv obs.signed.psv -k example-2026a.pem --keylist keys.json -
 
 The file must have a `# comment` block; the signatures go at its end. Repeat `-k` for more signatures. Each
 signature signs, with the file, attributes of its own: the time it was made and, with `--claim` (repeat it for
-more), what the signer vouches for. Claims are short tokens (letters, digits, `.`, `_`, `-`); whoever publishes the
-key list says what they mean. Another signer can add a signature with claims of its own later, without changing
+more), what the signer vouches for. Claims are short tokens (letters, digits, `.`, `_`, `-`), on as many lines as they
+need; whoever publishes the key list says what they mean. Another signer can add a signature with claims of its own later, without changing
 the others.
 
 Verify a file:
@@ -75,14 +75,14 @@ A signed file must travel as unchanged bytes. Converting its line endings breaks
 import ades_sign
 
 key = ades_sign.load_private("example-2026a.pem", passphrase)
-signed = ades_sign.sign(open("obs.psv", "rb").read(), [key], {"claims": "detections-in-db"})
+signed = ades_sign.sign(open("obs.psv", "rb").read(), [key], {"claims": ["detections-in-db"]})
 result = ades_sign.verify(signed, ades_sign.load_keylist("keys.json"))  # the default policy
 print(result.valid, *result.report(), sep="\n")
 ```
 
-`sign` adds only the attributes it is given (`{name: value}`; the command adds `time`). `verify` returns a
-`Verification`: `valid`; `error` (why a file is malformed); the file's `digest`; each signature, with its
-attributes, key list entry and status; each requirement of the policy and the signature that met it; and the `comments`,
+`sign` adds only the attributes it is given (`{name: value}`, with `claims` a list of tokens; the command adds
+`time`). `verify` returns a `Verification`: `valid`; `error` (why a file is malformed); the file's `digest`; each
+signature, with its attribute lines and `claims`, key list entry and status; each requirement of the policy and the signature that met it; and the `comments`,
 the lines of the first `# comment` block before the signature block. `report()` gives them as lines of text.
 
 ## Development

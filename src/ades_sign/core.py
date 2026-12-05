@@ -81,9 +81,14 @@ class Signature:
     number: int
     fingerprint: str
     alg: str  # what its alg line says
-    attrs: dict  # its attributes, {name: value}, signed with it
+    attrs: tuple  # its attribute lines, ((name, value), ...) in file order, signed with it
     key: dict | None  # its key's entry in the key list, if listed
     status: str  # "valid", or why not
+
+    @property
+    def claims(self):
+        """The tokens of all its claims lines."""
+        return tuple(t for name, value in self.attrs if name == "claims" for t in value.split())
 
 
 @dataclass(frozen=True)
@@ -135,7 +140,9 @@ def describe(s):
     attributes."""
     k = s.key
     key = f"{k['name']}, {k['role']}, {k['alg']}" if k else f"{s.fingerprint}, alg line {s.alg}"
-    return printable("; ".join([key, *(f"{name} {value}" for name, value in s.attrs.items())]))
+    shown = [f"{name} {value}" for name, value in s.attrs if name != "claims"]
+    shown += [f"claims {' '.join(s.claims)}"] if s.claims else []
+    return printable("; ".join([key, *shown]))
 
 
 # Signing
@@ -143,8 +150,9 @@ def describe(s):
 
 def sign(data, keys, attrs=None):
     """data (a PSV file's bytes) with a signature added by each of keys (PrivateKeys) at the end of its "# comment"
-    block, each with the attributes attrs ({name: value}; SPEC.md, Layout). Each signature is checked once made."""
-    attrs = checked_attrs(attrs or {})
+    block, each with the attributes attrs ({name: value}, the value of claims a list of tokens; SPEC.md, Layout).
+    Each signature is checked once made."""
+    attrs = attribute_lines(attrs or {})
     lines, block, sigs = parse(data)
     d = signed_digest(message(data), attrs)
     new = [] if block else [PREFIX + b"v1\n"]
@@ -168,18 +176,32 @@ def signature(parts, d, ctx=CONTEXT):
     return parts[0].sign(d, ctx)
 
 
-def checked_attrs(attrs):
-    """attrs ({name: value}), if each makes an attribute line of any signature (SPEC.md, Layout): Malformed if
-    not."""
-    for name, value in attrs.items():
+def attribute_lines(attrs):
+    """The attribute lines, ((name, value), ...), of attributes {name: value} (SPEC.md, Layout). The value of claims
+    is a list of tokens (or a string of them, separated by spaces), put on as many lines as it needs. Malformed if a
+    line cannot be one of any signature."""
+    lines = [(name, v) for name, value in attrs.items() for v in (packed(value) if name == "claims" else [value])]
+    for name, value in lines:
         attribute(name, value, f"9999:a:{name}:{value}")  # with the longest number a signature can have
-    return dict(attrs)
+    return tuple(lines)
 
 
-def signature_lines(n, fp, alg, sig, attrs=None):
-    """The lines of signature n, with its attributes ({name: value})."""
+def packed(tokens):
+    """Claims (a list of tokens, or a string of them), in values of claims lines that fit any signature."""
+    width = WIDTH - len("X-ADES-SIG:9999:a:claims:")
+    values = []
+    for t in tokens.split() if isinstance(tokens, str) else tokens:
+        if values and len(values[-1]) + 1 + len(t) <= width:
+            values[-1] += " " + t
+        else:
+            values.append(t)
+    return values
+
+
+def signature_lines(n, fp, alg, sig, attrs=()):
+    """The lines of signature n, with its attribute lines ((name, value), ...)."""
     chunks = textwrap.wrap(base64.b64encode(sig).decode(), CHUNK)
-    lines = [f"{n}:key:{fp}", f"{n}:alg:{alg}", *(f"{n}:a:{k}:{v}" for k, v in (attrs or {}).items())]
+    lines = [f"{n}:key:{fp}", f"{n}:alg:{alg}", *(f"{n}:a:{k}:{v}" for k, v in attrs)]
     lines += [f"{n}:{i:03d}:{c}" for i, c in enumerate(chunks, 1)]
     return [PREFIX + x.encode() + b"\n" for x in lines]
 
@@ -267,9 +289,9 @@ def verify(data, keylist, policy=DEFAULT_POLICY, today=None):
 def accepts(requirement, s):
     """Whether a valid Signature is by a key of the role and an algorithm a policy's requirement accepts, and claims
     all it requires."""
-    role, alg, claims = s.key["role"], s.key["alg"], s.attrs.get("claims", "").split()
+    role, alg = s.key["role"], s.key["alg"]
     return (requirement.get("role", role) == role and alg in requirement.get("algs", ALGS)
-            and set(requirement.get("claims", [])) <= set(claims))  # fmt: skip
+            and set(requirement.get("claims", [])) <= set(s.claims))  # fmt: skip
 
 
 def match(options, taken=()):
@@ -492,9 +514,9 @@ def digest(data):
 
 
 def signed_digest(m, attrs):
-    """What a signature with the attributes attrs ({name: value}) signs (with its context): the SHA-512 of the
-    signed message m followed by its attribute lines, without their number."""
-    return hashlib.sha512(m + b"".join(PREFIX + f"a:{k}:{v}\n".encode() for k, v in attrs.items())).digest()
+    """What a signature with the attribute lines attrs ((name, value), ...) signs (with its context): the SHA-512 of
+    the signed message m followed by its attribute lines, without their number."""
+    return hashlib.sha512(m + b"".join(PREFIX + f"a:{k}:{v}\n".encode() for k, v in attrs)).digest()
 
 
 def attribute(name, value, line):
@@ -545,7 +567,7 @@ def parse(data):
         if fp:
             if n in sigs:
                 raise Malformed(f"signature {n} appears twice")
-            sigs[n], last = [fp.decode(), None, {}, [], "key"], n
+            sigs[n], last = [fp.decode(), None, [], [], "key"], n
             continue
         line = "alg" if alg else "a" if name else "chunk"
         if n != last or sigs[n][4] not in AFTER[line]:  # in order: key, alg, attributes, signature lines
@@ -555,15 +577,16 @@ def parse(data):
             sigs[n][1] = alg.decode()
         elif name:
             name, value = name.decode(), value.decode()
-            if name in sigs[n][2]:
+            if name != "claims" and any(k == name for k, _ in sigs[n][2]):
                 raise Malformed(f"signature {n}: attribute {name} appears twice")
             attribute(name, value, x[len(PREFIX) : -1].decode())
-            sigs[n][2][name] = value
+            sigs[n][2].append((name, value))
         else:
             sigs[n][3].append(chunk)
             if int(k) != len(sigs[n][3]):
                 raise Malformed(f"signature {n}: lines out of order")
-    return lines, block, {n: (fp, alg, attrs, decoded(n, chunks)) for n, (fp, alg, attrs, chunks, _) in sigs.items()}
+    return lines, block, {n: (fp, alg, tuple(attrs), decoded(n, chunks))
+                          for n, (fp, alg, attrs, chunks, _) in sigs.items()}  # fmt: skip
 
 
 def decoded(n, chunks):

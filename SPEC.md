@@ -92,11 +92,13 @@ block.)
 - Each signature is a `key` line, an `alg` line, its attribute lines (any number, or none), then its signature
   lines. A signature's lines are contiguous.
 - An attribute line is `X-ADES-SIG:<n>:a:<name>:<value>`. `<name>` is a lowercase letter, then up to 39 lowercase
-  letters, digits and hyphens, and appears once in a signature. `<value>` is printable ASCII (space to `~`, colons
-  included) that neither starts nor ends with a space. Two names are defined; any other is shown and not checked:
+  letters, digits and hyphens, and appears once in a signature, but `claims`, which may appear on any number of
+  lines. `<value>` is printable ASCII (space to `~`, colons included) that neither starts nor ends with a space. Two
+  names are defined; any other is shown and not checked:
   - `time`: when the signer signed, by its own clock, in UTC: `YYYY-MM-DDTHH:MM:SSZ`.
   - `claims`: what the signer vouches for, as tokens (letters, digits, `.`, `_` and `-`) separated by single
-    spaces. Whoever publishes a key list says what its tokens mean.
+    spaces. The signature's claims are the tokens of all its `claims` lines, so a list too long for one line goes
+    on several. Whoever publishes a key list says what its tokens mean.
 - `<fingerprint>`: 64 hex digits, the SHA-256 of the key's DER SubjectPublicKeyInfo. For a composite key, that of
   RFC 10073 (algorithm `1.3.6.1.5.5.7.6.48`, no parameters; the ML-DSA-65 public key followed by the Ed25519 one).
 - `alg` names the signature's algorithm, so that people reading the file can see it. It is not signed, and it must
@@ -160,7 +162,7 @@ renumbering any other signature does not change the result.
 
 A policy is a JSON object whose only field is `require`, a list of requirements; each has an optional `role`, an
 optional `algs` (a list of algorithms) and an optional `claims` (a list of claim tokens, every one of which the
-signature's `claims` attribute must hold), and nothing else:
+signature's claims must include), and nothing else:
 
 ```json
 {"require": [{"role": "example-survey", "algs": ["ed25519", "mldsa65-ed25519-sha512", "ml-dsa-65"],

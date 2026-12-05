@@ -214,10 +214,32 @@ def test_attributes(signed, tmp_path, capsys):
     )
     assert not result(moved, {"claims": ["orbits-fit"]})[0]
     # Attributes the signer cannot sign are refused before signing.
-    for attrs, message in (({"time": "2026-13-01T00:00:00Z"}, "not a time"), ({"claims": "a  b"}, "not tokens"),
-                           ({"Name": "x"}, "not a name"), ({"note": "x" * 82}, "100 characters")):  # fmt: skip
+    for attrs, message in (({"time": "2026-13-01T00:00:00Z"}, "not a time"), ({"claims": ["a/b"]}, "not tokens"),
+                           ({"Name": "x"}, "not a name"), ({"note": "x" * 82}, "100 characters"),
+                           ({"claims": ["x" * 76]}, "100 characters")):  # fmt: skip
         with pytest.raises(ValueError, match=message):
             core.sign(data, [second], attrs)
+
+
+def test_many_claims(signed, tmp_path, capsys):
+    """Claims too many for one line go on several, within the ADES limit; the signature's claims are all of them."""
+    data, d, _ = signed
+    second = new_ed25519()
+    entries = json.loads((d / "keys.json").read_text())["keys"] + [core.key_entry(second, "other", "other", EXPIRES)]
+    (tmp_path / "keys.json").write_text(json.dumps({"keys": entries}))
+    claims = [f"check-number-{i:02d}" for i in range(10)]  # four to a line: 4, 4 and 2
+    many = core.sign(data, [second], {"claims": claims})
+    lines = [x for x in many.splitlines() if x.startswith(b"! line X-ADES-SIG:2:a:claims:")]
+    assert len(lines) == 3 and max(len(x) for x in lines) <= len(b"! line ") + 100
+    (tmp_path / "policy.json").write_text(json.dumps({"require": [{"role": "other", "claims": claims[-2:]}]}))
+    ok, out = verified(many, tmp_path, tmp_path, capsys)
+    assert ok and f"(other, other, ed25519; claims {' '.join(claims)})" in out
+    # A claim moved from one line to the next: the same claims, but not the signed lines.
+    moved = many.replace(
+        b" check-number-07\n! line X-ADES-SIG:2:a:claims:", b"\n! line X-ADES-SIG:2:a:claims:check-number-07 "
+    )
+    ok, out = verified(moved, tmp_path, tmp_path, capsys)
+    assert moved != many and not ok and "ed25519 does not verify" in out
 
 
 def attribute_moved(data):

@@ -64,13 +64,13 @@ def fail(message):
 def sign(a):
     if a.out == "-":
         return fail("sign: give a file to write, not '-'")
-    claims = core.checked_attrs({"claims": " ".join(a.claim)} if a.claim else {})  # before asking for a passphrase
+    core.attribute_lines({"claims": a.claim})  # checked before asking for a passphrase
     keys = private_keys(a.key)
     listed = core.load_keylist(a.keylist) if a.keylist else None
     for key in keys if listed is not None else []:
         if key.fingerprint not in listed or not core.current(listed[key.fingerprint]):
             print(f"WARNING: key {key.fingerprint} is not a current key of {a.keylist}", file=sys.stderr)
-    attrs = {"time": f"{datetime.datetime.now(datetime.UTC):%Y-%m-%dT%H:%M:%SZ}", **claims}
+    attrs = {"time": f"{datetime.datetime.now(datetime.UTC):%Y-%m-%dT%H:%M:%SZ}", "claims": a.claim}
     Path(a.out).write_bytes(core.sign(Path(a.psv).read_bytes(), keys, attrs))
     return 0
 
