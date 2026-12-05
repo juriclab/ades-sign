@@ -7,6 +7,7 @@ import json
 import os
 import re
 import textwrap
+from dataclasses import dataclass
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
@@ -24,6 +25,7 @@ ALGS = {  # name: the private key classes of its parts, in the order RFC 10073 p
     "ml-dsa-65": (mldsa.MLDSA65PrivateKey,),
     COMPOSITE: (mldsa.MLDSA65PrivateKey, ed25519.Ed25519PrivateKey),
 }
+ALGORITHMS = tuple(ALGS)
 # RFC 10073: what the composite's parts sign is DOMAIN || LABEL || len(ctx) || ctx || digest; ML-DSA-65 signs it
 # with LABEL as its context. The composite public key's SubjectPublicKeyInfo has the algorithm OID.
 DOMAIN = b"CompositeAlgorithmSignatures2025"
@@ -35,45 +37,123 @@ PBES2 = bytes.fromhex("2a864886f70d01050d")  # 1.2.840.113549.1.5.13
 SCRYPT = bytes.fromhex("2b06010401da47040b")  # 1.3.6.1.4.1.11591.4.11
 AES256_CBC = bytes.fromhex("60864801650304012a")  # 2.16.840.1.101.3.4.1.42
 SCRYPT_N = 2**17
-POLICY = {"require": [{}]}  # the default: one valid signature by any current key of the list
-PASSPHRASE = "ADES_SIGN_PASSPHRASE"  # environment variable: the passphrase of encrypted private keys
+DEFAULT_POLICY = {"require": [{}]}  # one valid signature by any current key of the list
+PASSPHRASE = "ADES_SIGN_PASSPHRASE"  # environment variable: the passphrase of encrypted private keys (the command)
 LINE = re.compile(rb"([1-9][0-9]{0,3}):(?:key:([0-9a-f]{64})|alg:([a-z0-9-]{1,40})|([0-9]{3}):([A-Za-z0-9+/=]{1,76}))")
-ENTRY = {"name", "role", "alg", "public", "expires", "retired"}  # the fields of a key list's entry
+ENTRY = {"name", "role", "alg", "public", "expires"}  # the fields every key list entry has; "retired" is optional
 
 
 class Malformed(ValueError):
     pass
 
 
+@dataclass(frozen=True)
+class PrivateKey:
+    """A private key: its parts (one, or two for a composite: ML-DSA-65 first), and whether its file is encrypted."""
+
+    parts: tuple
+    encrypted: bool = False
+
+    @property
+    def alg(self):
+        return algorithm(self.parts)
+
+    @property
+    def public(self):
+        """Its public keys, in order."""
+        return tuple(k.public_key() for k in self.parts)
+
+    @property
+    def fingerprint(self):
+        return fingerprint(spki(self.public))
+
+
+@dataclass(frozen=True)
+class Signature:
+    """A signature in a file, as verified."""
+
+    number: int
+    fingerprint: str
+    alg: str  # what its alg line says
+    key: dict | None  # its key's entry in the key list, if listed
+    status: str  # "valid", or why not
+
+
+@dataclass(frozen=True)
+class Requirement:
+    """A requirement of the policy, as verified."""
+
+    require: dict  # the requirement: its role and algorithms, if given
+    candidates: tuple  # the numbers of the valid signatures it accepts
+    met_by: int | None  # the number of the signature that meets it, if the file is valid
+
+
+@dataclass(frozen=True)
+class Verification:
+    """The result of verify."""
+
+    valid: bool
+    error: str | None = None  # why the file is malformed
+    digest: bytes | None = None  # what its signatures sign
+    signatures: tuple = ()
+    requirements: tuple = ()
+    comments: tuple = ()  # the lines of the first "# comment" block before the signature block (str, no line feed)
+
+    def report(self):
+        """The result as lines of text, with any text from the file escaped (printable)."""
+        if self.error:
+            return [f"malformed: {printable(self.error)}"]
+        report = [f"digest: sha512 {self.digest.hex()}"]
+        for i, r in enumerate(self.requirements, 1):
+            role = f"a current {r.require['role']} key" if "role" in r.require else "any current key"
+            want = f"required {i}, {role} ({', '.join(r.require.get('algs', ['any algorithm']))})"
+            if r.met_by is not None:
+                got = f"signature {r.met_by} ({describe(self.signature(r.met_by))})"
+            else:
+                got = "not met: no signature of its own, by a key of its own" if r.candidates else "none"
+            report.append(f"{want}: {got}")
+        met = {r.met_by for r in self.requirements}
+        report += [f"other: signature {s.number} ({describe(s)}): {s.status}" for s in self.signatures
+                   if s.number not in met]  # fmt: skip
+        return report
+
+    def signature(self, number):
+        return next(s for s in self.signatures if s.number == number)
+
+
+def describe(s):
+    """A signature's key, for people: its entry's name, role and algorithm; or, if unknown, what the file says."""
+    k = s.key
+    return printable(f"{k['name']}, {k['role']}, {k['alg']}" if k else f"{s.fingerprint}, alg line {s.alg}")
+
+
 # Signing
 
 
 def sign(data, keys):
-    """data (a PSV file's bytes) with a signature added by each of keys (each a list of private keys, two for a
-    composite) at the end of its "# comment" block. Each signature is checked once made."""
+    """data (a PSV file's bytes) with a signature added by each of keys (PrivateKeys) at the end of its "# comment"
+    block. Each signature is checked once made."""
     lines, block, sigs = parse(data)
     d = digest(data)
     new = [] if block else [PREFIX + b"v1\n"]
     n = max(sigs, default=0)
     for key in keys:
         n += 1
-        key = ordered(key)
-        public = [k.public_key() for k in key]
-        sig = signature(key, d)
-        verify_signature(public, d, sig)  # a fault in signing fails here, not at the verifier
-        new += signature_lines(n, fingerprint(spki(public)), algorithm(key), sig)
+        sig = signature(key.parts, d)
+        verify_signature(key.public, d, sig)  # a fault in signing fails here, not at the verifier
+        new += signature_lines(n, key.fingerprint, key.alg, sig)
     at = block.stop if block else comment_end(lines)
     return b"".join(lines[:at] + new + lines[at:])
 
 
-def signature(keys, d, ctx=CONTEXT):
+def signature(parts, d, ctx=CONTEXT):
     """The signature of a digest by a key (its private keys, in order), with a context (SPEC.md, Algorithms)."""
-    if len(keys) == 2:
+    if len(parts) == 2:
         m = composite_message(d, ctx)
-        return keys[0].sign(m, LABEL) + keys[1].sign(m)
-    if kind(keys[0]) == "ed25519":
-        return keys[0].sign(ctx + b"\0" + d)
-    return keys[0].sign(d, ctx)
+        return parts[0].sign(m, LABEL) + parts[1].sign(m)
+    if kind(parts[0]) == "ed25519":
+        return parts[0].sign(ctx + b"\0" + d)
+    return parts[0].sign(d, ctx)
 
 
 def signature_lines(n, fp, alg, sig):
@@ -83,40 +163,45 @@ def signature_lines(n, fp, alg, sig):
     return [PREFIX + x.encode() + b"\n" for x in lines]
 
 
-def passphrase():
-    """The passphrase of encrypted private keys (or None), taken out of the environment so that no process started
-    later inherits it."""
-    return os.environ.pop(PASSPHRASE, None) or None
+def load_private(path, passphrase=None):
+    """The PrivateKey in a PEM file (SPEC.md, Keys). ValueError if it is encrypted and the passphrase is missing or
+    wrong."""
+    blocks = pem_blocks(path)
+    encrypted = encrypted_file(path)
+    if encrypted and passphrase is None:
+        raise ValueError(f"{path}: the private key is encrypted, and no passphrase was given")
+    try:
+        parts = [serialization.load_pem_private_key(b, passphrase.encode() if encrypted else None) for b in blocks]
+    except ValueError:
+        raise ValueError(f"{path}: wrong passphrase" if encrypted else f"{path}: not a private key") from None
+    key = PrivateKey(tuple(ordered(parts)), encrypted)
+    key.alg  # noqa: B018 (refuses keys that are not of X-ADES-SIG)
+    return key
 
 
-def load_private(path, password):
-    """The private keys in a PEM file: one, or two for a composite key."""
-    return [serialization.load_pem_private_key(b, password and password.encode()) for b in pem_blocks(path)]
+def encrypted_file(path):
+    """Whether a private key file is encrypted."""
+    return any(b.startswith(b"-----BEGIN ENCRYPTED PRIVATE KEY-----") for b in pem_blocks(path))
 
 
-def unencrypted(path):
-    """Whether a private key file holds a key that is not encrypted."""
-    return any(b.startswith(b"-----BEGIN PRIVATE KEY-----") for b in pem_blocks(path))
-
-
-def new_key(alg, path, password):
-    """Write a new private key of algorithm alg to path, readable by its owner only, encrypted with password (if not
-    None); return its private keys."""
-    keys = [c.generate() for c in ALGS[alg]]
+def new_key(path, alg=COMPOSITE, passphrase=None):
+    """A new PrivateKey of algorithm alg, written to path (a new file, readable by its owner only), encrypted with
+    the passphrase unless it is None."""
+    key = PrivateKey(tuple(c.generate() for c in ALGS[alg]), passphrase is not None)
     with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
-        f.write(b"".join(private_pem(k, password) for k in keys))
-    return keys
+        f.write(b"".join(private_pem(k, passphrase) for k in key.parts))
+    return key
 
 
-def private_pem(key, password):
-    """A private key as PKCS#8 PEM, encrypted with password (if not None) as SPEC.md, Keys, states."""
+def private_pem(key, passphrase):
+    """A private key as PKCS#8 PEM, encrypted with the passphrase (if not None) as SPEC.md, Keys, states."""
     plain = key.private_bytes(
         serialization.Encoding.DER, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
     )
-    if password is None:
+    if passphrase is None:
         return pem("PRIVATE KEY", plain)
     salt, iv = os.urandom(16), os.urandom(16)
-    k = Scrypt(salt=salt, length=32, n=SCRYPT_N, r=8, p=1).derive(password.encode())
+    k = Scrypt(salt=salt, length=32, n=SCRYPT_N, r=8, p=1).derive(passphrase.encode())
     padder = padding.PKCS7(128).padder()
     enc = Cipher(algorithms.AES(k), modes.CBC(iv)).encryptor()
     data = enc.update(padder.update(plain) + padder.finalize()) + enc.finalize()
@@ -127,50 +212,34 @@ def private_pem(key, password):
     return pem("ENCRYPTED PRIVATE KEY", der(0x30, alg + der(0x04, data)))
 
 
-def key_entry(name, role, keys, expires):
-    """The key list's entry for a key (its private keys) that expires on a date (ISO 8601)."""
-    public = pem("PUBLIC KEY", spki([k.public_key() for k in ordered(keys)])).decode()
-    return {"name": name, "role": role, "alg": algorithm(keys), "public": public, "expires": expires, "retired": None}
-
-
-def unlisted(keys, listed, today=None):
-    """The fingerprints of keys (each a list of private keys) that are not current keys of a key list (from
-    keyring)."""
-    today = today or utc_today()
-    fps = (fingerprint(spki([k.public_key() for k in ordered(key)])) for key in keys)
-    return [fp for fp in fps if fp not in listed or not current(listed[fp], today)]
+def key_entry(key, name, role, expires):
+    """The key list's entry for a PrivateKey that expires on a date (ISO 8601)."""
+    public = pem("PUBLIC KEY", spki(key.public)).decode()
+    return {"name": name, "role": role, "alg": key.alg, "public": public, "expires": expires}
 
 
 # Verification
 
 
-def verify(data, keys, policy=POLICY, today=None):
-    """(valid, report lines) of a PSV file's bytes, against a key list (from keyring) and a policy (from
-    load_policy)."""
+def verify(data, keylist, policy=DEFAULT_POLICY, today=None):
+    """The Verification of a PSV file's bytes against a key list (from load_keylist) and a policy (SPEC.md,
+    Verification). ValueError if the policy is not one."""
+    require = checked_policy(policy)["require"]
     try:
-        _, _, sigs = parse(data)
+        lines, block, sigs = parse(data)
     except Malformed as e:
-        return False, [f"malformed: {printable(str(e))}"]
+        return Verification(False, error=str(e))
     today = today or utc_today()
     d = digest(data)
-    status = {n: check(d, alg, sig, keys.get(fp), today) for n, (fp, alg, sig) in sigs.items()}
-    good = [(n, sigs[n][0]) for n in sorted(sigs) if status[n] == "valid"]
-    options = [[(n, fp) for n, fp in good if accepts(r, keys[fp])] for r in policy["require"]]
+    signatures = tuple(Signature(n, fp, alg, keylist.get(fp), check(d, alg, sig, keylist.get(fp), today))
+                       for n, (fp, alg, sig) in sorted(sigs.items()))  # fmt: skip
+    options = [[s for s in signatures if s.status == "valid" and accepts(r, s.key)] for r in require]
     met = match(options)
-    report = [f"digest: sha512 {d.hex()}"]
-    for i, (r, o) in enumerate(zip(policy["require"], options, strict=True)):
-        want = (
-            f"required {i + 1}, a current {r.get('role', 'any')} key ({', '.join(r.get('algs', ['any algorithm']))}):"
-        )
-        if met:
-            report.append(f"{want} signature {met[i]} ({describe(keys[sigs[met[i]][0]])})")
-        else:
-            report.append(f"{want} {'not met: no signature of its own, by a key of its own' if o else 'none'}")
-    for n, (fp, alg, _) in sorted(sigs.items()):
-        if n not in (met or []):
-            who = describe(keys[fp]) if fp in keys else f"{fp}, alg line {alg}"
-            report.append(f"other: signature {n} ({who}): {status[n]}")
-    return met is not None, report
+    requirements = tuple(Requirement(r, tuple(s.number for s in o), met[i] if met else None)
+                         for i, (r, o) in enumerate(zip(require, options, strict=True)))  # fmt: skip
+    comments = tuple(x[:-1].decode(errors="backslashreplace") for x in lines[comment_start(lines) + 1 : block.start]
+                     ) if block else ()  # fmt: skip
+    return Verification(met is not None, None, d, signatures, requirements, comments)
 
 
 def accepts(requirement, entry):
@@ -179,15 +248,15 @@ def accepts(requirement, entry):
 
 
 def match(options, taken=()):
-    """A signature number for each requirement (options: its valid (number, fingerprint)s), no key used twice; or
+    """A signature number for each requirement (options: the valid Signatures it accepts), no key used twice; or
     None."""
     if not options:
         return []
-    for n, fp in options[0]:
-        if fp not in taken:
-            rest = match(options[1:], (*taken, fp))
+    for s in options[0]:
+        if s.fingerprint not in taken:
+            rest = match(options[1:], (*taken, s.fingerprint))
             if rest is not None:
-                return [n, *rest]
+                return [s.number, *rest]
     return None
 
 
@@ -208,8 +277,9 @@ def check(d, alg, sig, entry, today):
     return "valid"
 
 
-def current(entry, today):
-    """Whether a key (its key list entry) is current on a date (ISO 8601)."""
+def current(entry, today=None):
+    """Whether a key (its key list entry) is current on a date (ISO 8601; default: today, in UTC)."""
+    today = today or utc_today()
     return today < entry["expires"] and (entry["retired"] is None or today < entry["retired"])
 
 
@@ -227,18 +297,22 @@ def verify_signature(keys, d, sig, ctx=CONTEXT):
     return keys[0].verify(sig, d, ctx)
 
 
-def describe(entry):
-    return f"{entry['name']}, {entry['role']}, {entry['alg']}"
-
-
-def keyring(path):
-    """The key list at path, checked (SPEC.md, Keys): {fingerprint: its entry, with its public keys, in order, as
-    "keys"}."""
-    keys, seen = {}, set()
-    for e in json.loads(Path(path).read_text())["keys"]:
-        name = e.get("name", "an entry")
-        if set(e) != ENTRY or not all(isinstance(e[f], str) for f in ("name", "role", "alg", "public")):
-            raise ValueError(f"key list: {name}: its fields are not {', '.join(sorted(ENTRY))}")
+def load_keylist(path):
+    """The key list at path, checked (SPEC.md, Keys): {fingerprint: its entry, with "retired" (None if not given)
+    and its public keys, in order, as "keys"}."""
+    data = json.loads(Path(path).read_text())
+    if not (isinstance(data, dict) and isinstance(data.get("keys"), list)):
+        raise ValueError(f"key list: {path}: not an object with a list of keys")  # noqa: TRY004 (bad data)
+    keys, seen, names = {}, set(), set()
+    for e in data["keys"]:
+        name = e.get("name", "an entry") if isinstance(e, dict) else "an entry"
+        if not (isinstance(e, dict) and ENTRY <= set(e) <= ENTRY | {"retired"}
+                and all(isinstance(e[f], str) for f in ("name", "role", "alg", "public"))):  # fmt: skip
+            raise ValueError(f"key list: {name}: its fields are not {', '.join(sorted(ENTRY))} (and retired)")
+        e = {"retired": None, **e}
+        if e["name"] in names:
+            raise ValueError(f"key list: {name}: a name that appears twice")
+        names.add(e["name"])
         for f in ("expires", "retired"):
             if not (e[f] is None and f == "retired") and not iso_date(e[f]):
                 raise ValueError(f"key list: {name}: {f} is not a date (YYYY-MM-DD)")
@@ -255,9 +329,14 @@ def keyring(path):
 
 def load_policy(path):
     """A policy (SPEC.md, Verification) from a JSON file, checked."""
-    policy = json.loads(Path(path).read_text())
+    return checked_policy(json.loads(Path(path).read_text()))
+
+
+def checked_policy(policy):
+    """policy, if it is one (SPEC.md, Verification): ValueError if not."""
     require = policy.get("require") if isinstance(policy, dict) else None
-    if not (isinstance(require, list) and require and all(map(is_requirement, require))):
+    if not (isinstance(policy, dict) and set(policy) == {"require"} and isinstance(require, list) and require
+            and all(map(is_requirement, require))):  # fmt: skip
         raise ValueError(f"policy: not at least one requirement, each of a role and algorithms of {', '.join(ALGS)}")
     return policy
 
@@ -442,12 +521,17 @@ def opens_comment(line):
     return re.fullmatch(rb"[ \t]*#[ \t]+comment[ \t\r]*\n?", line) is not None
 
 
-def comment_end(lines):
-    """The index of the line after the file's first "# comment" block."""
+def comment_start(lines):
+    """The index of the line that opens the file's first "# comment" block."""
     start = next((i for i, x in enumerate(lines) if opens_comment(x)), None)
     if start is None:
-        raise Malformed("the header has no '# comment' block")
-    end = start + 1
+        raise Malformed("the header has no '# comment' block: add one (a line '# comment') to sign the file")
+    return start
+
+
+def comment_end(lines):
+    """The index of the line after the file's first "# comment" block."""
+    end = comment_start(lines) + 1
     while end < len(lines) and lines[end].startswith(b"!"):
         end += 1
     return end

@@ -14,19 +14,22 @@ You can check a signature by hand with `grep` and `openssl`; SPEC.md shows how.
 ## Install
 
 ```sh
-pip install "ades-sign @ git+https://github.com/juriclab/ades-sign@v0.1.0"
+pip install "ades-sign @ git+https://github.com/juriclab/ades-sign@v0.2.0"
 ```
 
 It needs Python 3.11 or later and pyca `cryptography` 47 or later.
 
 ## Use
 
-Make a key. This prints its entry for a key list and writes the private key, encrypted if `ADES_SIGN_PASSPHRASE` is
-set:
+Make a key. This writes the private key, encrypted, and prints its entry for a key list:
 
 ```sh
-ades-sign keygen example-2026a mldsa65-ed25519-sha512 example-2026a.pem --role example-survey
+ades-sign keygen example-2026a.pem --name example-2026a --role example-survey
 ```
+
+The key is RFC 10073's composite (`mldsa65-ed25519-sha512`) unless `--alg` names another (`ed25519` or
+`ml-dsa-65`), and expires in two years unless `--expires` says when. The passphrase comes from
+`ADES_SIGN_PASSPHRASE` or is asked for; `--no-passphrase` writes the key unencrypted.
 
 Put the printed entry in a key list, `keys.json`:
 
@@ -34,10 +37,10 @@ Put the printed entry in a key list, `keys.json`:
 {"keys": [ ...the entry... ]}
 ```
 
-Sign a file. The passphrase comes from `ADES_SIGN_PASSPHRASE`:
+Sign a file. The passphrase comes from `ADES_SIGN_PASSPHRASE` or is asked for:
 
 ```sh
-ades-sign sign obs.psv obs.signed.psv -k example-2026a.pem --keys keys.json
+ades-sign sign obs.psv obs.signed.psv -k example-2026a.pem --keylist keys.json
 ```
 
 The file must have a `# comment` block; the signatures go at its end. Repeat `-k` for more signatures.
@@ -45,11 +48,12 @@ The file must have a `# comment` block; the signatures go at its end. Repeat `-k
 Verify a file:
 
 ```sh
-ades-sign verify obs.signed.psv --keys keys.json [--policy policy.json]
+ades-sign verify obs.signed.psv --keylist keys.json [--policy policy.json]
 ```
 
 It prints `VALID` or `INVALID` with every signature found and the digest the signatures sign, which identifies the
-signed file. It exits with status 1 if a file is not valid. By default a file is valid if a current key of the list
+signed file. It exits with status 1 if a file is not valid, and 2 on an error (a missing file, a bad key list or
+policy). By default a file is valid if a current key of the list
 signed it. A policy can name the signers required instead (SPEC.md, Verification).
 
 A signed file must travel as unchanged bytes. Converting its line endings breaks the signature.
@@ -59,10 +63,15 @@ A signed file must travel as unchanged bytes. Converting its line endings breaks
 ```python
 import ades_sign
 
-keys = [ades_sign.load_private("example-2026a.pem", ades_sign.passphrase())]
-signed = ades_sign.sign(open("obs.psv", "rb").read(), keys)
-valid, report = ades_sign.verify(signed, ades_sign.keyring("keys.json"), ades_sign.POLICY)
+key = ades_sign.load_private("example-2026a.pem", passphrase)
+signed = ades_sign.sign(open("obs.psv", "rb").read(), [key])
+result = ades_sign.verify(signed, ades_sign.load_keylist("keys.json"))  # the default policy
+print(result.valid, *result.report(), sep="\n")
 ```
+
+`verify` returns a `Verification`: `valid`; `error` (why a file is malformed); the `digest`; each signature, with
+its key list entry and status; each requirement of the policy and the signature that met it; and the `comments`,
+the lines of the first `# comment` block before the signature block. `report()` gives them as lines of text.
 
 ## Development
 

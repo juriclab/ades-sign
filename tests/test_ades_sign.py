@@ -23,20 +23,28 @@ def signed(tmp_path_factory):
     """The example signed with ades-sign by an encrypted composite key of the role "survey"; the path of a key list
     holding that key and of a policy requiring it; and its private keys."""
     d = tmp_path_factory.mktemp("signed")
-    key = core.new_key(core.COMPOSITE, d / "key.pem", "a passphrase")
-    (d / "keys.json").write_text(json.dumps({"keys": [core.key_entry("survey-test", "survey", key, EXPIRES)]}))
+    key = core.new_key(d / "key.pem", core.COMPOSITE, "a passphrase")
+    (d / "keys.json").write_text(json.dumps({"keys": [core.key_entry(key, "survey-test", "survey", EXPIRES)]}))
     (d / "policy.json").write_text(json.dumps(POLICY))
     (d / "in.psv").write_bytes(EXAMPLE)
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv(core.PASSPHRASE, "a passphrase")
-        args = ["sign", str(d / "in.psv"), str(d / "out.psv"), "-k", str(d / "key.pem"), "--keys", str(d / "keys.json")]
+        args = [
+            "sign",
+            str(d / "in.psv"),
+            str(d / "out.psv"),
+            "-k",
+            str(d / "key.pem"),
+            "--keylist",
+            str(d / "keys.json"),
+        ]
         assert cli.main(args) == 0
     return (d / "out.psv").read_bytes(), d, key
 
 
 def verified(data, d, tmp_path, capsys, keys="keys.json", policy="policy.json"):
     (tmp_path / "file.psv").write_bytes(data)
-    rc = cli.main(["verify", str(tmp_path / "file.psv"), "--keys", str(d / keys), "--policy", str(d / policy)])
+    rc = cli.main(["verify", str(tmp_path / "file.psv"), "--keylist", str(d / keys), "--policy", str(d / policy)])
     return rc == 0, capsys.readouterr().out
 
 
@@ -111,12 +119,13 @@ def test_composite_parts_are_not_signatures(signed, tmp_path, capsys):
     """The Ed25519 part of the composite signature, as a signature by the composite's Ed25519 key listed on its own
     (which a key list may not do), does not verify: it signs RFC 10073's message, not the digest."""
     data, d, key = signed
-    edkey = next(k for k in key if isinstance(k, ed25519.Ed25519PrivateKey))
-    (tmp_path / "half.json").write_text(json.dumps({"keys": [core.key_entry("half", "survey", [edkey], EXPIRES)]}))
+    half = core.PrivateKey(key.parts[1:])  # the Ed25519 part
+    (tmp_path / "half.json").write_text(json.dumps({"keys": [core.key_entry(half, "half", "survey", EXPIRES)]}))
     chunks = [x.split(b":")[3] for x in data.splitlines() if x.startswith(b"! line X-ADES-SIG:1:0")]
     part = base64.b64decode(b"".join(chunks))[-64:]
-    fp = core.fingerprint(core.spki([edkey.public_key()]))
-    forged = after_block(without(data, b"! line X-ADES-SIG:1:"), core.signature_lines(1, fp, "ed25519", part))
+    forged = after_block(
+        without(data, b"! line X-ADES-SIG:1:"), core.signature_lines(1, half.fingerprint, "ed25519", part)
+    )
     ok, out = verified(forged, tmp_path, tmp_path, capsys, keys="half.json", policy=d / "policy.json")
     assert not ok and "other: signature 1 (half, survey, ed25519): ed25519 does not verify" in out
 
@@ -124,7 +133,7 @@ def test_composite_parts_are_not_signatures(signed, tmp_path, capsys):
 def test_other_signatures_change_nothing(signed, tmp_path, capsys):
     data, d, _ = signed
     # Renumbered, and with a signature by an unknown key added: still valid, the unknown one reported.
-    extra = core.sign(data.replace(b"X-ADES-SIG:1:", b"X-ADES-SIG:7:"), [[ed25519.Ed25519PrivateKey.generate()]])
+    extra = core.sign(data.replace(b"X-ADES-SIG:1:", b"X-ADES-SIG:7:"), [new_ed25519()])
     ok, out = verified(extra, d, tmp_path, capsys)
     assert ok and "signature 7 (survey-test, survey, mldsa65-ed25519-sha512)" in out
     assert "other: signature 8 (" in out and ", alg line ed25519): unknown key" in out  # what the file says it is
@@ -139,8 +148,8 @@ def test_other_signatures_change_nothing(signed, tmp_path, capsys):
 
 def test_policies(signed, tmp_path, capsys):
     data, d, _ = signed
-    second = ed25519.Ed25519PrivateKey.generate()
-    entries = json.loads((d / "keys.json").read_text())["keys"] + [core.key_entry("other", "other", [second], EXPIRES)]
+    second = new_ed25519()
+    entries = json.loads((d / "keys.json").read_text())["keys"] + [core.key_entry(second, "other", "other", EXPIRES)]
     (tmp_path / "keys.json").write_text(json.dumps({"keys": entries}))
 
     def valid(data, *require):
@@ -149,19 +158,22 @@ def test_policies(signed, tmp_path, capsys):
 
     # The default policy: one valid signature by any current key.
     (tmp_path / "file.psv").write_bytes(data)
-    assert cli.main(["verify", str(tmp_path / "file.psv"), "--keys", str(tmp_path / "keys.json")]) == 0
+    assert cli.main(["verify", str(tmp_path / "file.psv"), "--keylist", str(tmp_path / "keys.json")]) == 0
     # A role no signature has.
     assert not valid(data, {"role": "other"})
     # Two signatures required: a copy of one signature is two signatures by one key, not enough; another key's is.
     copy = [x.replace(b"X-ADES-SIG:1:", b"X-ADES-SIG:2:") for x in data.splitlines(keepends=True)
             if x.startswith(b"X-ADES-SIG:1:", 7)]  # fmt: skip
     assert not valid(after_block(data, copy), {}, {})
-    assert valid(core.sign(data, [[second]]), {"role": "survey"}, {"role": "other", "algs": ["ed25519"]})
-    # A policy that requires nothing is refused (it would make any file valid).
-    (tmp_path / "policy.json").write_text(json.dumps({"require": []}))
-    with pytest.raises(SystemExit) as e:
-        verified(data, tmp_path, tmp_path, capsys)
-    assert e.value.code == 2
+    assert valid(core.sign(data, [second]), {"role": "survey"}, {"role": "other", "algs": ["ed25519"]})
+    # A policy that requires nothing, or misspells a field, is refused, by the command and the library alike.
+    for policy in ({"require": []}, {"require": [{"roles": "survey"}]}, {"require": [{}], "extra": 1}):
+        (tmp_path / "policy.json").write_text(json.dumps(policy))
+        args = ["verify", str(tmp_path / "file.psv"), "--keylist", str(tmp_path / "keys.json")]
+        assert cli.main([*args, "--policy", str(tmp_path / "policy.json")]) == 2
+        assert "policy: not at least one requirement" in capsys.readouterr().err
+        with pytest.raises(ValueError, match="policy"):
+            core.verify(data, core.load_keylist(tmp_path / "keys.json"), policy)
 
 
 def test_key_lists(signed, tmp_path, capsys):
@@ -171,26 +183,56 @@ def test_key_lists(signed, tmp_path, capsys):
     def refused(*entries, message):
         (tmp_path / "keys.json").write_text(json.dumps({"keys": list(entries)}))
         with pytest.raises(ValueError, match=message):
-            core.keyring(tmp_path / "keys.json")
+            core.load_keylist(tmp_path / "keys.json")
 
     refused({**entry, "alg": "ed25519"}, message="its algorithm is not that of its public key")
-    edkey = next(k for k in key if isinstance(k, ed25519.Ed25519PrivateKey))
-    refused(entry, core.key_entry("half", "survey", [edkey], EXPIRES), message="half: a public key that appears twice")
+    half = core.PrivateKey(key.parts[1:])  # the Ed25519 part
+    refused(entry, core.key_entry(half, "half", "survey", EXPIRES), message="half: a public key that appears twice")
+    refused(entry, core.key_entry(new_ed25519(), entry["name"], "survey", EXPIRES), message="a name that appears twice")
     refused({**entry, "retired": "soon"}, message="retired is not a date")
     refused({k: v for k, v in entry.items() if k != "expires"}, message="its fields are not")
+    assert "retired" not in entry  # optional: a key list's entries need not say a key is not retired
     # A key past its expiry date: its signature is no longer enough, whatever the list's age.
     (tmp_path / "keys.json").write_text(json.dumps({"keys": [{**entry, "expires": "2026-01-01"}]}))
     ok, out = verified(data, tmp_path, tmp_path, capsys, policy=d / "policy.json")
     assert not ok and "valid, but its key expired on 2026-01-01" in out
 
 
-def test_sign_needs_a_comment_block(signed, tmp_path):
+def test_command_errors(signed, tmp_path, capsys, monkeypatch):
+    """Errors are one line and exit status 2 (1 is INVALID), and write nothing."""
     _, d, _ = signed
     (tmp_path / "bare.psv").write_bytes(EXAMPLE.replace(b"# comment\n", b"").replace(b"! line A made-up", b"! name A"))
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setenv(core.PASSPHRASE, "a passphrase")
-        args = ["sign", str(tmp_path / "bare.psv"), str(tmp_path / "out.psv"), "-k", str(d / "key.pem")]
-        assert cli.main(args) == 2 and not (tmp_path / "out.psv").exists()
+
+    def error(*args, passphrase="a passphrase"):
+        monkeypatch.setenv(core.PASSPHRASE, passphrase)
+        rc = cli.main([str(x) for x in args])
+        err = capsys.readouterr().err
+        assert rc == 2 and len(err.splitlines()) == 1 and not (tmp_path / "out.psv").exists()
+        return err
+
+    sign = ["sign", tmp_path / "bare.psv", tmp_path / "out.psv", "-k", d / "key.pem"]
+    assert "the header has no '# comment' block: add one" in error(*sign)
+    assert "wrong passphrase" in error(*sign, passphrase="another")
+    assert "no.psv: No such file or directory" in error(
+        "sign", tmp_path / "no.psv", tmp_path / "out.psv", "-k", d / "key.pem"
+    )
+    assert "not a date (YYYY-MM-DD) after today" in error("keygen", tmp_path / "out.psv", "--name", "a", "--role", "b",
+                                                          "--expires", "2001-01-01")  # fmt: skip
+
+
+def test_keygen(tmp_path, capsys, monkeypatch):
+    """keygen makes a composite key by default, and refuses to write one unencrypted unless told to."""
+    monkeypatch.delenv(core.PASSPHRASE, raising=False)
+    args = ["keygen", str(tmp_path / "key.pem"), "--name", "example-2026a", "--role", "example-survey"]
+    assert cli.main(args) == 2 and "no passphrase" in capsys.readouterr().err  # stdin is not a terminal here
+    assert cli.main([*args, "--no-passphrase"]) == 0
+    entry = json.loads(capsys.readouterr().out)
+    assert entry["alg"] == core.COMPOSITE and entry["expires"] == cli.in_years(2)
+    assert not core.load_private(tmp_path / "key.pem").encrypted
+
+
+def new_ed25519():
+    return core.PrivateKey((ed25519.Ed25519PrivateKey.generate(),))
 
 
 def test_composite_matches_rfc_10073():

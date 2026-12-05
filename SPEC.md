@@ -95,16 +95,16 @@ Keys are dedicated to X-ADES-SIG and sign nothing else. A verifier trusts the ke
 ```json
 {"keys": [{"name": "example-2026a", "role": "example-survey", "alg": "mldsa65-ed25519-sha512",
            "public": "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n",
-           "expires": "2028-12-05", "retired": null}]}
+           "expires": "2028-12-05"}]}
 ```
 
 Each entry records exactly: its `name`, `role` (who signs with it, as the policy names them), `alg`, `public` key
-(its SubjectPublicKeyInfo, in PEM), the date it `expires` (fixed when the key is made) and the date it was
-`retired` (or null). Dates are ISO 8601 (`2028-12-05`), in UTC.
+(its SubjectPublicKeyInfo, in PEM) and the date it `expires` (fixed when the key is made); and, once it is retired,
+the date it was `retired` (absent or null until then). Dates are ISO 8601 (`2028-12-05`), in UTC.
 
-A verifier refuses a key list with an entry that is not so, whose algorithm is not that of its public key, or a
-public key that appears twice (as a key, or as a part of a composite key). So the parts of a composite key are
-never keys of their own, and each fingerprint names one entry.
+A verifier refuses a key list with an entry that is not so, whose algorithm is not that of its public key, a name
+that appears twice, or a public key that appears twice (as a key, or as a part of a composite key). So the parts of
+a composite key are never keys of their own, each fingerprint names one entry, and each name one key.
 
 A key is **current** until the day it expires or is retired, whichever comes first: a key list, however old, stops
 trusting a key when it expires.
@@ -130,11 +130,14 @@ So stripping a required signature, changing any byte of the signed message, chan
 line or its base64, or removing half of a composite makes the file invalid; adding, removing or renumbering any
 other signature does not change the result.
 
-A policy is a JSON file:
+A policy is a JSON object whose only field is `require`, a list of requirements; each has an optional `role` and
+an optional `algs` (a list of algorithms), and nothing else:
 
 ```json
 {"require": [{"role": "example-survey", "algs": ["ed25519", "mldsa65-ed25519-sha512", "ml-dsa-65"]}]}
 ```
+
+A verifier refuses a policy that is not so, or that requires nothing (which would make any file valid).
 
 A verifier shows any text it takes from a file with its control characters escaped (`\x1b`), so a file cannot
 rewrite what it prints.

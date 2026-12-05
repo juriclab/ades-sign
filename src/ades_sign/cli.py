@@ -2,14 +2,16 @@
 
 import argparse
 import datetime
+import getpass
 import json
+import os
 import sys
 from pathlib import Path
 
 from . import core
 from .version import __version__
 
-LIFETIME = datetime.timedelta(days=730)  # a new key expires two years after it is made, by default
+LIFETIME = 2  # years: a new key expires on the same date two years after it is made, by default
 
 
 def main(argv=None):
@@ -21,75 +23,107 @@ def main(argv=None):
     s.add_argument("psv", help="the file to sign")
     s.add_argument("out", help="write the signed file here (it may be the same file)")
     s.add_argument("-k", "--key", action="append", required=True, metavar="KEYFILE",
-                   help=f"a private key (PEM; repeat for more signatures; the passphrase of an encrypted key from "
-                        f"{core.PASSPHRASE})")  # fmt: skip
-    s.add_argument("--keys", help="a key list: warn if a key is not a current key of it")
+                   help=f"a private key (PEM; repeat for more signatures); the passphrase of an encrypted key comes "
+                        f"from {core.PASSPHRASE}, or is asked for")  # fmt: skip
+    s.add_argument("--keylist", help="a key list: warn if a key is not a current key of it")
 
     v = sub.add_parser("verify", help="check the signatures of ADES PSV files")
     v.add_argument("psv", nargs="+", help="signed ADES PSV files")
-    v.add_argument("--keys", required=True, help="the key list (JSON) whose keys are trusted")
+    v.add_argument("--keylist", required=True, help="the key list (JSON) whose keys are trusted")
     v.add_argument("--policy", help="a JSON file naming the signatures required (default: one by any current key)")
 
     k = sub.add_parser("keygen", help="make a new key and print its entry for a key list")
-    k.add_argument("name", help="the key's name in the key list, e.g. example-2026a")
-    k.add_argument("alg", choices=list(core.ALGS), help="its algorithm")
-    k.add_argument("out", help=f"write the private key here (a new file; encrypted if {core.PASSPHRASE} is set)")
+    k.add_argument("out", help="write the private key here (a new file)")
+    k.add_argument("--name", required=True, help="the key's name in the key list, e.g. example-2026a")
     k.add_argument("--role", required=True, help="its role in the key list: who signs with it")
-    expires = (datetime.datetime.now(datetime.UTC).date() + LIFETIME).isoformat()
-    k.add_argument("--expires", default=expires, help="the date it expires, YYYY-MM-DD (default: in two years)")
+    k.add_argument(
+        "--alg", choices=core.ALGORITHMS, default=core.COMPOSITE, help="its algorithm (default: %(default)s)"
+    )
+    k.add_argument("--expires", default=in_years(LIFETIME), help="the date it expires (default: in two years)")
+    k.add_argument("--no-passphrase", action="store_true",
+                   help=f"write the key unencrypted (otherwise the passphrase comes from {core.PASSPHRASE}, or is "
+                        "asked for)")  # fmt: skip
 
     a = p.parse_args(argv)
-    return {"sign": sign, "verify": verify, "keygen": keygen}[a.command](p, a)
+    try:
+        return {"sign": sign, "verify": verify, "keygen": keygen}[a.command](a)
+    except OSError as e:
+        return fail(f"{e.filename}: {e.strerror}")
+    except ValueError as e:  # a malformed file, a bad key list or policy, a wrong passphrase
+        return fail(str(e))
 
 
-def sign(p, a):
-    password = core.passphrase()
-    try:
-        keys = [core.load_private(k, password) for k in a.key]
-        listed = core.keyring(a.keys) if a.keys else None
-    except (TypeError, ValueError) as e:  # no passphrase, a wrong one, or a bad key list
-        p.error(str(e))
-    for k in a.key:
-        if core.unencrypted(k):
-            print(f"ades-sign: WARNING: {k}: the private key is not encrypted", file=sys.stderr)
-    for fp in core.unlisted(keys, listed) if listed is not None else []:
-        print(f"ades-sign: WARNING: key {fp} is not a current key of {a.keys}", file=sys.stderr)
-    try:
-        signed = core.sign(Path(a.psv).read_bytes(), keys)
-    except core.Malformed as e:
-        print(f"ades-sign: {a.psv}: {e}", file=sys.stderr)
-        return 2
-    Path(a.out).write_bytes(signed)
+def fail(message):
+    print(f"ades-sign: {core.printable(message)}", file=sys.stderr)
+    return 2
+
+
+def sign(a):
+    if a.out == "-":
+        return fail("sign: give a file to write, not '-'")
+    keys = private_keys(a.key)
+    listed = core.load_keylist(a.keylist) if a.keylist else None
+    for key in keys if listed is not None else []:
+        if key.fingerprint not in listed or not core.current(listed[key.fingerprint]):
+            print(f"WARNING: key {key.fingerprint} is not a current key of {a.keylist}", file=sys.stderr)
+    Path(a.out).write_bytes(core.sign(Path(a.psv).read_bytes(), keys))
     return 0
 
 
-def verify(p, a):
-    try:
-        keys = core.keyring(a.keys)
-        policy = core.load_policy(a.policy) if a.policy else core.POLICY
-    except ValueError as e:
-        p.error(str(e))
+def verify(a):
+    keylist = core.load_keylist(a.keylist)
+    policy = core.load_policy(a.policy) if a.policy else core.DEFAULT_POLICY
     ok = True
     for path in a.psv:
-        valid, report = core.verify(Path(path).read_bytes(), keys, policy)
-        ok &= valid
-        print(f"{core.printable(path)}: {'VALID' if valid else 'INVALID'}")
-        for line in report:
+        result = core.verify(Path(path).read_bytes(), keylist, policy)
+        ok &= result.valid
+        print(f"{core.printable(path)}: {'VALID' if result.valid else 'INVALID'}")
+        for line in result.report():
             print(f"  {line}")
     return 0 if ok else 1
 
 
-def keygen(p, a):
-    if not core.iso_date(a.expires):
-        p.error(f"--expires {a.expires}: not a date (YYYY-MM-DD)")
-    password = core.passphrase()
-    if password is None:
-        print(f"ades-sign: WARNING: {a.out} is not encrypted ({core.PASSPHRASE} is not set)", file=sys.stderr)
-    private = core.new_key(a.alg, a.out, password)
-    print(json.dumps(core.key_entry(a.name, a.role, private, a.expires), indent=2))
-    public = [k.public_key() for k in core.ordered(private)]
-    print(f"fingerprint: {core.fingerprint(core.spki(public))}", file=sys.stderr)
+def keygen(a):
+    if not core.iso_date(a.expires) or a.expires <= core.utc_today():
+        return fail(f"keygen: --expires {a.expires}: not a date (YYYY-MM-DD) after today")
+    password = passphrase(ask=not a.no_passphrase, confirm=True)
+    if a.no_passphrase:
+        password = None
+    elif password is None:
+        return fail(f"keygen: no passphrase: set {core.PASSPHRASE}, run at a terminal, or give --no-passphrase")
+    key = core.new_key(a.out, a.alg, password)
+    print(json.dumps(core.key_entry(key, a.name, a.role, a.expires), indent=2))
+    print(f"fingerprint: {key.fingerprint}", file=sys.stderr)
     return 0
+
+
+def private_keys(paths):
+    """The PrivateKeys in files: if any is encrypted, with the passphrase (passphrase()). Warns of any that is not
+    encrypted. For tools that sign, such as this one."""
+    password = passphrase(ask=any(core.encrypted_file(p) for p in paths))
+    keys = [core.load_private(p, password) for p in paths]
+    for path, key in zip(paths, keys, strict=True):
+        if not key.encrypted:
+            print(f"WARNING: {path}: the private key is not encrypted", file=sys.stderr)
+    return keys
+
+
+def passphrase(ask, confirm=False):
+    """The passphrase of private keys: from ADES_SIGN_PASSPHRASE, which is taken out of the environment so that no
+    process started later inherits it; if that is not set and ask, asked for at a terminal; or None."""
+    password = os.environ.pop(core.PASSPHRASE, None)
+    if password is not None or not ask or not sys.stdin.isatty():
+        return password or None
+    password = getpass.getpass("passphrase: ")
+    if confirm and getpass.getpass("passphrase, again: ") != password:
+        raise ValueError("the passphrases differ")
+    return password or None
+
+
+def in_years(n):
+    """The date n years from today (UTC), ISO 8601; 28 February for 29 February."""
+    today = datetime.datetime.now(datetime.UTC).date()
+    return today.replace(year=today.year + n, day=min(today.day, 28 if today.month == 2 else 31)).isoformat()
 
 
 if __name__ == "__main__":
