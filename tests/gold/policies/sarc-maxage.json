@@ -1,0 +1,17 @@
+{
+  "require": [
+    {
+      "claim": "astrometry-ok"
+    },
+    {
+      "claim": "photometry-ok"
+    },
+    {
+      "claim": "linkage-ok"
+    },
+    {
+      "claim": "mpc-acceptable",
+      "max_age": 30
+    }
+  ]
+}

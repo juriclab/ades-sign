@@ -1,0 +1,134 @@
+# version=2022
+# observatory
+! mpcCode X05
+! name Test Rubin
+# submitter
+! name T. Submitter X05
+# observers
+! name T. Submitter X05
+# measurers
+! name T. Submitter X05
+# telescope
+! design Reflector
+! aperture 4.0
+! detector CCD
+# comment
+! line A made-up file for testing ades-sign: the observations are not real.
+! line X-ADES-SIG:v1
+! line X-ADES-SIG:1:key:b8247164dec69f2a155a4521fda4d51cdc2100cfb580435671a26a13bd84b6a2
+! line X-ADES-SIG:1:alg:ed25519
+! line X-ADES-SIG:1:a:time:2027-01-10T12:00:00Z
+! line X-ADES-SIG:1:a:claims:astrometry-ok photometry-ok
+! line X-ADES-SIG:1:a:scope:X05
+! line X-ADES-SIG:1:001:5U3Mlo+fNPP7slT0gYhfd4iA6QviL+3BwzuTCl6ki2Qruwf3gou7X5ncnjgcLGvld3YxDQIFJ76T
+! line X-ADES-SIG:1:002:RCfUehv8AA==
+! line X-ADES-SIG:2:key:33984f313eb7c1ecb2e4e7cc293c295e3d03c3730fcead78a72e910815591376
+! line X-ADES-SIG:2:alg:mldsa65-ed25519-sha512
+! line X-ADES-SIG:2:a:time:2027-01-10T12:00:00Z
+! line X-ADES-SIG:2:a:claims:astrometry-ok photometry-ok
+! line X-ADES-SIG:2:a:scope:W84
+! line X-ADES-SIG:2:001:a9VcY+7pGw+iIcLYTAtWPEtZPll3+dm/UAsk1btBuBT+JUhqIb5zRq9jCGcs51C25erysM8Si2Dl
+! line X-ADES-SIG:2:002:IWh9S1di9W6pjaeBFNiHwV1bNxqGlawlRRah/r509WhjKN3z7uoFEXih3Hs9mmqMrcU0RROGLUNY
+! line X-ADES-SIG:2:003:8IRgx1h2F4Q0hKyoR7VqFW8ZxIOyJT1/CIXA+wYTsHxEXIzsn4do1JntEboAr5sdHfp3zeCKb0BR
+! line X-ADES-SIG:2:004:j/nfkStZJGJyjjqrspULVFSf9ajp0rJU5I/KfCCT9/Gu5yPAEp3GVg2zH4LaOGhL7CDIRBNxWjR0
+! line X-ADES-SIG:2:005:xAj5u0SNAkw0438zggFt6NvhU5AwzVTZ2Q9eLKU9N4JvfCJIJqBY1KO9TmWJiSciXZufNPOXn3ot
+! line X-ADES-SIG:2:006:b6ZCCZ8Wu77xSUAJDGZ+w0/ccl1ZIQI3VPhkuEQ8VQvAo/UfmRaqVlOlnfeEI5cKMYRLpbHTr1Hc
+! line X-ADES-SIG:2:007:UDA0HJDedCLyp2tTMCxXgVN6a0QoFWvdPiDzHlPR7WLK4Z1ekCiW5wWLttJ5UxTEU35NxpkFcfOF
+! line X-ADES-SIG:2:008:We6j3g84Nvi6edmh2AZg/AXiNATq/8TyEEnoSPPKCgUcRaS4FNj3mqtrj+cSsK4rEXdt71DaOpRp
+! line X-ADES-SIG:2:009:eNdMBd6mdevXjo2kMGOIscJcF/8WI9DE7VTaaYFpHfIyW7nHaaAEgQiqwRBrdQgta0pa4yjVK+BU
+! line X-ADES-SIG:2:010:3v5LeE+7Npf/A9xUnrEoSVGVWFmVEtrNUbfp2/juPfK1IX8eyoaOWTF/IolyePrvJyTr0wPYrsDo
+! line X-ADES-SIG:2:011:jCYbaKGwVBFhetnDcyEqbsmJw9mN0UmbmqLqodhpzz+SHTq43gTVKFAXzkguFwwCqampD6ePg8bI
+! line X-ADES-SIG:2:012:YX+idBOXj9ldPIPVRfOGpRgO7WZ+X9Qksm0E//1Dqxe8lIgtpH+wlXRY0dKQTx2iSYGKhE0+gtD8
+! line X-ADES-SIG:2:013:XoCB8uZwv4hl2vayrohVAXG/xmt8IYtBkH+cRGRD9yXGIKqgWAkefHYj31mk2FWVwOlZDIsdTPcj
+! line X-ADES-SIG:2:014:k/Klwp0DSxVOEdum5kGVy3WX6osJwUz+w/tIL+CWxVOKPXrFuxRtYClLATrSZYBhw/nwCM2YJfGv
+! line X-ADES-SIG:2:015:F00DAiuGHquhfPV+arHCyybbDdTHCstbLbuQuQQvFH5FV/jh27TevmYln+UmHPcJIoKvm2Zy83N9
+! line X-ADES-SIG:2:016:dBuqkwgHrqGUS3Bd+xAr2SLOCCt42gkduxEmYyYntFS1RPsSAkJY/Ma7TRqpV1CK0ECnIrHMnvHI
+! line X-ADES-SIG:2:017:ztFmKXR4FM3qCa1RCK/ezlSdCwtAISMGPb3ngsbEL0wPiRlHE16F3EDBQPHg7IEjvb4DpPusxLMZ
+! line X-ADES-SIG:2:018:fF3tTjddoZNcQXPuIud5Q+/pV1qIz6rndfxVKASbFeoZnKVqxUFVlS40N3phUSREkolvyiPkMz1R
+! line X-ADES-SIG:2:019:WomQfLoyUSqx4SJoNlER56sDEN6EzABEJ4PKB9sa9bZwRl8UfkIOws3G4Ak9Mjg9eTM7SwQOgVP0
+! line X-ADES-SIG:2:020:3WYHs3xHyJUyGM5wEiLum8qNIDxCej7xP8/pWnLNqlE5T4KnRaEwmg+oXw4qQUyf8nVq6sTWWH+Q
+! line X-ADES-SIG:2:021:w0xjFZb4N1wUB99DANcTCfiAh4rtwzdTOPPFihLaRcUUCuqpODIzytQCOAwo8/XScVhOyo02X/s1
+! line X-ADES-SIG:2:022:uDf/SwBuaSKTTTW0cQoj4m+sXPIjAJVqLibVhoUUZx6vdWZsP3YQtt1XTSmSVc8yCIre2yhfiq6k
+! line X-ADES-SIG:2:023:ScBqQkk4/hLICrxmIqWCelaXsWYBK9o4kEC0nPcXKYHc5VKd4CQXe6YM7DeqCnsmYZvwg6pM70mc
+! line X-ADES-SIG:2:024:fvJ0/gbZxZs9vC51B/r6jujUDPz7qxWrxFacMVdlZu2pgYbPks47h73n6M0+/R1O4s70D7YuNOCC
+! line X-ADES-SIG:2:025:zu6olFP4ZKMzJVe3A/EGHZPwha157le5qxCsK8ev/pFbkPjU87Nza/td3f12qrV7nozOcoUxptys
+! line X-ADES-SIG:2:026:WHuPaCjTxNd39GvxZF/h48x6iKncXgs8ANO9KrY7CY0wf3SGVV2Nmc6YH9xq1Hctp2DJf2a4fOs4
+! line X-ADES-SIG:2:027:eGE85sqm2lISDU43lCB30a4T0/BL67CO9Nv5uwLCto7IX1t0nJu2MBNMhpgg62eQSO7gQP8UKGRg
+! line X-ADES-SIG:2:028:hkZGNvd8YRNh702rhuGUoRJoYFGj88qZJwYKA1yjSgZt3fPN8fSX83VNIss0WZZZJL93R+P8Jeaw
+! line X-ADES-SIG:2:029:DIZwB3cEaH9FovKVNcWTkYqNJsV2bC5beM9PD00JxHT8QdH9o1BqnOnr9P4LPOk5UQ4yRH+7XmtT
+! line X-ADES-SIG:2:030:6PQI370efWUXTUefg7/Cv7ni2IPKj3xixn6lX2M9k5lPOtt2pzppvek5Q1U4XGEb2AktdeyHQu4B
+! line X-ADES-SIG:2:031:kTch4l9X4XBnxJVCDEFswtDOC77G0CGl49dbU35woMSeh/TM1SUqy/RryYMTtC5W7JznDVYV51+/
+! line X-ADES-SIG:2:032:KkB0tWczBzpezCSgP4Z8Wg0+bJF1iDta9Pp0z9LXsHqttMtcBJlQgc0DKPpfeCF51QA0RtOC2gF1
+! line X-ADES-SIG:2:033:YPBLMSXde1y9h4nAw8rzH1bLuME8OEF/pYpPVbfX5u0k9dJRJNuxz/K9pWl9BmVRkLn653nWzRLl
+! line X-ADES-SIG:2:034:vFMcS7VUjmDnw9Trr80P4cTGrIm9zxZSxnPr3HD2PyVX/fNCb+vLNLP6SwYQ0Snds81Pvp5djt5M
+! line X-ADES-SIG:2:035:DCYaJsLcmHu9LqXzxAF+bxCXSEPp5ECLiUobn2ge2hMaCSwcQu8qTlo+Zt1zkEGFVJtdX/iVCwfb
+! line X-ADES-SIG:2:036:+I7VXxhEBhR14hr7wwNxOjSECSkmRF+ggh0QQ67rw4/MHG6+YGzAIHvSsgeps3RDGFXHl15ZW4OQ
+! line X-ADES-SIG:2:037:2zrJS9Y5tp/ex00LVg5q1ZTYF9Hucf72POtn+/U9CUqAOAwpsakL0oWhqX0CEXxKhiYQUrwkdJTJ
+! line X-ADES-SIG:2:038:4x3fMd67VhuRGGARNtLXDorjjQH+sWoXE/OSsVDunnftzl0sP+JETmBh8zkJMJsaNvtDNMr88ICE
+! line X-ADES-SIG:2:039:IWhlY7ezM2XCppAkkfl9cpZHQIkEE0oPJpwujfiX2LVbr9wV1l6ptEbGGWA2m+3IJ3MEliENBFbT
+! line X-ADES-SIG:2:040:MEwqHtFv+2I8K0hv2hn/4HTKXlisboMGFhb9TbThuQ7MyDkEs+JLahgQXljV1qnxmCWPjHQOxw6b
+! line X-ADES-SIG:2:041:1IgJlIy//mqqdc0Gsr7Y9lMnPljdAbjjs5yeN+p3v+ZAxUC3utv+h3469AKd5Grt1EQ0RM8y3vpB
+! line X-ADES-SIG:2:042:FQbpyqH+r0XuTao9nZgRMggNbFd6Nx3LNsCWtHjtAXPR0+Y4UeJOFiSZ4m1n7FEcap9kYhSNqStg
+! line X-ADES-SIG:2:043:4DT8MrJW5BW0yOdszV/FMrdI2QjTexA54TY7Ng39mA7I7dQuTfCfZt5Y+qICy729MbuEzwj0qCB6
+! line X-ADES-SIG:2:044:cqmLIyAksrO+QVhiLKnybEfBtADmV2diItytrM4EUStcb/Bg+YFv0dM7qLPK/0BRy6FMHya1ZZEu
+! line X-ADES-SIG:2:045:JXN44xthf3qN6VhAm7uoLfntBTgsfyUjKNWGYUIzkiNNfX6G2/sOETU72b99XBDKIlzeW+jgRJY9
+! line X-ADES-SIG:2:046:fV6e8nlbAIOTRVec1vvc8+Tf0w8iomij9JDqPScbeskt/pk9MzKWPSQ4PT5qmAI3OQ8RvPvD1zws
+! line X-ADES-SIG:2:047:ZMb5fpGY379E2hM/K9V6VCkEupEQkbF1GH5FjZ3uZRr1VD1tGsf+SoDCGTo5FlH+E/peIKr65m1s
+! line X-ADES-SIG:2:048:V0ArtM2W7GwAm5plZElHexHLFWo/OxEDfvtnjR9mPsqqbkAwWbSsHzKeOll+YitCUS4eHRsJWTTt
+! line X-ADES-SIG:2:049:k1iNW+hxskzlJ2GHJTYLpN/+DBhIzMUzAkg0636HJ8xv4uy9Z7VBN+gLCsZfCdh10+ykdLD3nkh0
+! line X-ADES-SIG:2:050:L9hbhHl/jNMUrziQmQ/egkIAxTH2jg64QV5nYPtjWz/R6eca2KlDCI9U+1sVUFFzPXsZHSzdx3AH
+! line X-ADES-SIG:2:051:iA/gw7ov/ITTLCYZLASHSA7G0NEbFu6jou8r8mTRMzFJc9NpjZTzH2hvQ6VgPuGijyjWcppygZIS
+! line X-ADES-SIG:2:052:7Eip6+x5jylqkdCT3Hvh2CfQd3VUdC7IbUIskQKK1nl/QltFKZ4QA29JyuApoKODrV1YSvbBsl7u
+! line X-ADES-SIG:2:053:Yc5zRuYiV92Cvx9zwU1WlnCdFULzVyTWKTzV+b1DbA+qEyzvGJyIYAL0Y6v+pUuovQlK72kveqxe
+! line X-ADES-SIG:2:054:rM4w8fhvxS/J8+gnm1CS7AnMBs1SzkUHwHsTV7CeH1i4jKICCEbR1yzxOU0fS1WlXH/C+STyBsCT
+! line X-ADES-SIG:2:055:FCQFaRMWRwBBNPcULa4uZYnb5cgs98jBhwDoUfx1bFH7b/apK9rNzk9yrG+KyRG3+wiLVOruufhu
+! line X-ADES-SIG:2:056:tIskgtQ5ruch8cw4GHigHWrCrZyO5w24m0Tgfd3XRbZTdgH3+/JUzwX5LamAF+Xte1EUIUrTQisr
+! line X-ADES-SIG:2:057:C/40/XvlSEAfWuDvA0Fmq218A6BSr8kzC8Zfllgb5WH9LM/XwlU8/QM7JVnibMvzJyXzpGKqjt8l
+! line X-ADES-SIG:2:058:cKPU6/IkJlVpai4wcbHU+Q9XXh0uX2OxudroMXmJkaO9zO3z/AAAAAAAAAAAAAAAAAAAAAAABgsR
+! line X-ADES-SIG:2:059:FBwmrce4WnLSz5TSvpNbzIeXgN4pjFerisWmwcz6tFFIGXTQmFnDHEqapo8pQL5g8Wr6XAp8aBRl
+! line X-ADES-SIG:2:060:YfhcDRhP2XjCCQ==
+! line X-ADES-SIG:3:key:8522db31faa3bcf22e26635924974e59438e88141a9fc4c4cf1dbb39c9f24a02
+! line X-ADES-SIG:3:alg:ed25519
+! line X-ADES-SIG:3:a:time:2027-01-10T12:00:00Z
+! line X-ADES-SIG:3:a:claims:linkage-ok
+! line X-ADES-SIG:3:a:scope:X05 W84 F51
+! line X-ADES-SIG:3:001:KshbtusDDMPJxm+wwwyijlqesxY30cDz5jY/jlteFHQ16+XDFVzD+qflxcCYpVWyOn0VkcdWSHwR
+! line X-ADES-SIG:3:002:M9+BZJ9kBw==
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA |rmsDec|astCat|mag   |rmsMag|band
+T0001  | CCD|X05 |2026-11-01T04:00:00.000Z| 40.05000000| 10.02000000|0.1000|0.1000| Gaia3|21.100|0.0500|   r
+T0002  | CCD|X05 |2026-11-01T05:00:00.000Z| 40.10000000| 10.04000000|0.1000|0.1000| Gaia3|21.200|0.0500|   r
+T0003  | CCD|X05 |2026-11-02T03:00:00.000Z| 40.15000000| 10.06000000|0.1000|0.1000| Gaia3|21.300|0.0500|   r
+# observatory
+! mpcCode W84
+! name Test Blanco
+# submitter
+! name T. Submitter W84
+# observers
+! name T. Submitter W84
+# measurers
+! name T. Submitter W84
+# telescope
+! design Reflector
+! aperture 4.0
+! detector CCD
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA |rmsDec|astCat|mag   |rmsMag|band
+T0004  | CCD|W84 |2026-11-02T04:00:00.000Z| 40.20000000| 10.08000000|0.1000|0.1000| Gaia3|21.400|0.0500|   r
+T0005  | CCD|W84 |2026-11-02T05:00:00.000Z| 40.25000000| 10.10000000|0.1000|0.1000| Gaia3|21.500|0.0500|   r
+T0006  | CCD|W84 |2026-11-03T03:00:00.000Z| 40.30000000| 10.12000000|0.1000|0.1000| Gaia3|21.600|0.0500|   r
+# observatory
+! mpcCode F51
+! name Test Pan-STARRS
+# submitter
+! name T. Submitter F51
+# observers
+! name T. Submitter F51
+# measurers
+! name T. Submitter F51
+# telescope
+! design Reflector
+! aperture 4.0
+! detector CCD
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA |rmsDec|astCat|mag   |rmsMag|band
+T0007  | CCD|F51 |2026-11-03T04:00:00.000Z| 40.35000000| 10.14000000|0.1000|0.1000| Gaia3|21.700|0.0500|   r
+T0008  | CCD|F51 |2026-11-03T05:00:00.000Z| 40.40000000| 10.16000000|0.1000|0.1000| Gaia3|21.800|0.0500|   r
+T0009  | CCD|F51 |2026-11-04T03:00:00.000Z| 40.45000000| 10.18000000|0.1000|0.1000| Gaia3|21.900|0.0500|   r

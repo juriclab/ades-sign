@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "updated": "2027-01-01T00:00:00Z",
+  "claims": {
+    "astrometry-ok": {
+      "kind": "row",
+      "meaning": "Test claim: the signer vouches that the astrometry is correct."
+    },
+    "photometry-ok": {
+      "kind": "row",
+      "meaning": "Test claim: the signer vouches that the photometry is correct."
+    },
+    "linkage-ok": {
+      "kind": "file",
+      "meaning": "Test claim: the signer vouches that the observations are of one object."
+    },
+    "mpc-acceptable": {
+      "kind": "file",
+      "meaning": "Test claim: the signer vouches that the file meets the MPC's rules."
+    }
+  },
+  "signers": {
+    "rubin-test": {
+      "grants": [
+        {
+          "claims": [
+            "astrometry-ok",
+            "photometry-ok"
+          ],
+          "scope": [
+            "X05"
+          ]
+        },
+        {
+          "claims": [
+            "linkage-ok",
+            "mpc-acceptable"
+          ],
+          "scope": [
+            "*"
+          ]
+        }
+      ]
+    },
+    "decam-test": {
+      "grants": [
+        {
+          "claims": [
+            "astrometry-ok",
+            "photometry-ok"
+          ],
+          "scope": [
+            "W84",
+            "X05"
+          ]
+        }
+      ]
+    },
+    "ps-test": {
+      "grants": [
+        {
+          "claims": [
+            "astrometry-ok",
+            "photometry-ok"
+          ],
+          "scope": [
+            "F51"
+          ]
+        }
+      ]
+    },
+    "orbit-test": {
+      "grants": [
+        {
+          "claims": [
+            "linkage-ok"
+          ],
+          "scope": [
+            "*"
+          ]
+        }
+      ]
+    },
+    "orbit-x05": {
+      "grants": [
+        {
+          "claims": [
+            "linkage-ok"
+          ],
+          "scope": [
+            "X05"
+          ]
+        }
+      ]
+    },
+    "orbit-w84": {
+      "grants": [
+        {
+          "claims": [
+            "linkage-ok"
+          ],
+          "scope": [
+            "W84"
+          ]
+        }
+      ]
+    },
+    "prog-test": {
+      "grants": [
+        {
+          "claims": [
+            "astrometry-ok"
+          ],
+          "scope": [
+            "X05/04"
+          ]
+        }
+      ]
+    }
+  },
+  "keys": [
+    {
+      "name": "rubin-test-2026a",
+      "signer": "rubin-test",
+      "alg": "ed25519",
+      "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAF3UTvRBUSV4XWIF4x1UcmhmvnwT3z3ZupcePxb1AkuI=\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    },
+    {
+      "name": "decam-test-2026a",
+      "signer": "decam-test",
+      "alg": "mldsa65-ed25519-sha512",
+      "public": "-----BEGIN PUBLIC KEY-----\nMIIH0TAKBggrBgEFBQcGMAOCB8EALACkQUyc/IRKtBXdxxXKGC5it2vnkfCOG+WR\nUsQoUokBU3S0q3+aGtSrqm4Wo7UrjMPoPF2/A+SVL6hQE/W/lWpZV28YXKEDcPZQ\nRDJ2qYzPNqRvIWYRpNcnovan+jzsxgNO0b8Z5KdeitwNpXaWphAsxpVMxbyWhiZh\n0WQBHK+CGvlDIVHdL6muuU7rcgWzmj0gBuFbFUxy9uJkgYmS+3+tHW+Ucg7v4Alz\na7DD3txtaXmpQzMzJUaqpewp/ybWc2dYfZYtbZLuY4W/fzIkfd1vsglhiP87XniS\nKm/oaBt1ruet4No9yBN1Pa4dVBkIIU4R0gZZ89RxAGmDwNKEiS1SetWp/jP9U/+B\nUClO4Z8Qe3rQ5SbOjJfcPtR0Bg9xYrozo3n5rL8Rjg5/4TORGJ8OZaPHGdkb+A/n\nlIF4fzn6z86tpDmN27a00Ou8EQ+Mq95emqYGX8xCwrO356qKh/9d5q4w3kw1OCrR\nilpsEAzHgtgRdt61EF0zMjbV5YgeUyOi+6BpA/zeuhq0s8KH0R+JPiYAlWLi3kRZ\nn3DJMJ0ik4QrBgSsWg15+oOCWxgL1GAbJVZSb04GQT1E4n97aZFe4bJsTnhTF1aM\nc+5OBmaaKx3d8/xav+DIc1QzGE9j4B9DgkHMFXCrR/cDq2f1V3l2hqpLKYIIa67J\nMsk24V87Sf3n9wR7zf+c2MDG3qncIom23G+sd71hTBLlC3V1YQYWfBTDk40CEOtT\nLRg8dwuUMUTxYYkYJQMHYdOj3e50C1s0UQ16eeUmdgOv7VcBZOE88vnOLCoRTvcE\ndfDevtmYVkRUdauCZMKG0rfJjIUMIUKZMZFL0TlL/Lt8HifDLYKH5p8srsM3+qPs\n0dYayT3Z++8wL3gwWuc4jAy7TosxGGjvw+FvTTa4jX4lh51uKnPr0Ua8i/cQ1qgv\nmsQwDC05MdfWz0ef/kfTnNrUDwG2uuKdX+Zx77Wp5/6I202bKo9FWcnAQLzyYciA\n4JleYHEA/9qZsdXrM1o/51zeRtoQ+1a5RXjQyzQH9ahRSH9bP2c29Q/zmHKXhTAl\nbHr9fSG+u2dzlqsRJlCahNeGcPikxdNplDtBqvrtkIcmmTOqZTOQm/d//90gce6r\nGqngt7BmfnJg/HH38vKrFUhDbKR7M8cfxp9GPaEFjxo0okFJhIW6MRIBlQ6AqnDd\n1QQnBLlzguBCQuB9SJF+cVvrcDIiCxYc1tIcjm/GS15XkgRdgwuL7GR/WBNrPMXd\nubmnrSrG4vBg+dvuklWOTqom+tPRdQYL23MLX8x4NFvWVrdnDu8IA9FjmPFTUo7t\nx/FYh3P8923Br8J81R/NHdGGrTIzMZ3QDzEBHv70CYJiTgOLDSvz1s49eM74/wwm\neVLff5GnTQvwZp8+3SOgqsUO7b7BYVUSncReUql2QmH/B1j/+UcgYujE3NXlrYUC\nZRuLn32IajO6iWkxEBB+5UBoDNXBegfnwMNulm1h4ArDg1yAhEYAlE3xfcroNYKA\n4RFfm66yzrtalL9ynPEB3emFO8Djv+/YuYooo+OzT1MnLBBt9eALlzDtg+sgEEd3\nPulL/zUDXqreApa2Cfautwgo7sws1WfkHncaI406szP0FutMJU/JNAP/5InpBp13\n0H6t+eZpX+6AUNVoxwKKOjMk7pJFavGLcGGk16CxuTmYFfIjF97oXl7QK8s6jCbn\neSCRF19d6IFzE4scdTkANAs0SXO+cIAqnHJUrSAGNzmyH6wU18xpLgoBmpdsgZt4\nhNheKkIvIZDJI1SiLkAhOL6IA1+rHVbXNM4oK4JHrMISePLX/zGpKMbrzk9kVv0J\n5AO6BhJIEfO+7jmN5ZdAWX5RojZfATBSpjFvI7iyKBpjtG3Se10fgOuywdeVh0Cn\nWbXRvAGzmsWuwIGyuIKmebetqKghe0NsVDny0BooV55jnv890IVWRxPUZE0PwX/Y\nkys6l2/mvuOMXIcww4Qii/tdqM1ELoNlQzakb34wxvcBVHZh3DxaGWpqGKFpCwV3\nLuGMQGmeDpk77mXS8xqPS1N10ruAp0YYzgem8Ck+ZEMryg5jqh83gx7c/rEkqO58\nwOU34Sgw9R59pDtxwJFIkcSfO0a08fNgF++FWHhxJeK2VQnhg12AToT9WwbCyE2F\ns33CbuuqxB6zWmJL5yf6jhLtcZRxfVN5uhR1QXfVA9cEd5tJ2Rg62IU4LXMGbm/9\nc0RvJk2HpRY1hTSZxY3PVT6sdm705J0Y3MTo4lvTHPNHy24eLPwcFDIX914VY6JA\nAMTtoVqCUULzyhPFAb112JaLTdoHOUofv4CTw8J1FVmrX5HjuIYOBoWYNDBFcOy2\n2YhK5dLWnFnIgAymcUQLMOOnfru+/jc5zoGNvM+b2PB9Ix4XC3jO91dPWA1XuIOz\nrSATfGyclmfPBHdw4RIrKZzZecK27lBCXfBNUrU4fV8xHbY1HvVnBxo3DlvqS3X6\nL+kBAmYz+gmp43IWqC7tihQgMGpaSgW+Ro2278HvcsBUhucvZyy+oXW2J1DJm0T9\nEPMWilc0xBvn3MMDAbPm9wr8cFzNZDv69W1urtfFbJBLpSMyeLk842p+ucM9INTW\n1PTqaixfDDSQuJ+4CK+IztnEiAMHk2gEqzn4r4uDLCMqYRxlww==\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    },
+    {
+      "name": "ps-test-2026a",
+      "signer": "ps-test",
+      "alg": "ed25519",
+      "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA7TZ9OBpTfUw+nKReL+LZcD7U1PjucDtfQZOKBcTun5A=\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    },
+    {
+      "name": "orbit-test-2026a",
+      "signer": "orbit-test",
+      "alg": "ed25519",
+      "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA7K5FhcNHcGeB/zdvo/8ocEfaCQhqJFIxHyJ4rXjUAJU=\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    },
+    {
+      "name": "orbit-x05-2026a",
+      "signer": "orbit-x05",
+      "alg": "ed25519",
+      "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAYHgImoXCq3W+/xr27dEz0Ycx2laoEhHbY2q4ODEGZO4=\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    },
+    {
+      "name": "orbit-w84-2026a",
+      "signer": "orbit-w84",
+      "alg": "ed25519",
+      "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAE0YN73b+nenP8MRFI1IS/KsffhfcOPdrhz5u2dnId8A=\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    },
+    {
+      "name": "prog-test-2026a",
+      "signer": "prog-test",
+      "alg": "ed25519",
+      "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEANpR06U56JZexHjFdiuhqXL/WDllXskFgiI2ckTQJWVQ=\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    }
+  ]
+}

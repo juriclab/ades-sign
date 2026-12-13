@@ -1,0 +1,436 @@
+{
+  "now": "2027-01-15T00:00:00Z",
+  "cases": [
+    {
+      "file": "x05-single.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": true,
+      "note": "Rubin's service's shape: one station, all four claims."
+    },
+    {
+      "file": "x05-single.psv",
+      "keylist": "keys.json",
+      "policy": "sarc-maxage.json",
+      "valid": true,
+      "note": "Signed 5 days before NOW: within max_age."
+    },
+    {
+      "file": "x05-single.psv",
+      "keylist": "keys.json",
+      "policy": null,
+      "valid": null,
+      "note": "No policy: a report, no verdict."
+    },
+    {
+      "file": "x05-w84-serial.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": true,
+      "note": "Use case 1: each observatory vouches for its own rows; orbit-test for the linkage."
+    },
+    {
+      "file": "x05-w84-serial.psv",
+      "keylist": "keys-states.json",
+      "policy": "app-link.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          98,
+          99,
+          100,
+          115,
+          116,
+          117
+        ],
+        "photometry-ok": [
+          98,
+          99,
+          100,
+          115,
+          116,
+          117
+        ],
+        "linkage-ok": [
+          98,
+          99,
+          100,
+          115,
+          116,
+          117
+        ]
+      },
+      "note": "rubin-test's key retired, decam-test's not yet active, orbit-test's expired: none vouches."
+    },
+    {
+      "file": "x05-w84-no-decam.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          50,
+          51,
+          52
+        ],
+        "photometry-ok": [
+          50,
+          51,
+          52
+        ]
+      },
+      "note": "No one vouches for the W84 astrometry and photometry."
+    },
+    {
+      "file": "x05-w84-overreach.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          91,
+          92,
+          93
+        ],
+        "photometry-ok": [
+          91,
+          92,
+          93
+        ]
+      },
+      "note": "decam-test names X05 in its scope, but is not granted it: X05 is not vouched for."
+    },
+    {
+      "file": "x05-w84-overreach.psv",
+      "keylist": "keys-widened.json",
+      "policy": "app-link.json",
+      "valid": true,
+      "note": "With decam-test granted X05 too, its signed scope did name X05: vouched."
+    },
+    {
+      "file": "x05-w84-widen.psv",
+      "keylist": "keys-widened.json",
+      "policy": "app-link.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          91,
+          92,
+          93
+        ],
+        "photometry-ok": [
+          91,
+          92,
+          93
+        ]
+      },
+      "note": "decam-test signed for W84 only: widening its grant later does not extend the signature."
+    },
+    {
+      "file": "x05-w84-split-linkage.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": false,
+      "unmet": {
+        "linkage-ok": []
+      },
+      "note": "Every row has a linkage-ok, but from two signatures: a file claim needs one that covers all."
+    },
+    {
+      "file": "x05-programs-a.psv",
+      "keylist": "keys.json",
+      "policy": "astro.json",
+      "valid": true,
+      "note": "A program grant covers the same signed program."
+    },
+    {
+      "file": "x05-programs-b.psv",
+      "keylist": "keys.json",
+      "policy": "astro.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          26,
+          27,
+          28
+        ]
+      },
+      "note": "A program grant does not cover a bare signed station."
+    },
+    {
+      "file": "x05-programs-c.psv",
+      "keylist": "keys.json",
+      "policy": "astro.json",
+      "valid": true,
+      "note": "A bare station grant covers any signed program at it."
+    },
+    {
+      "file": "x05-programs-d.psv",
+      "keylist": "keys.json",
+      "policy": "astro.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          26,
+          27,
+          28
+        ]
+      },
+      "note": "Every program named for a station must be granted."
+    },
+    {
+      "file": "mixed-block-noheader.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": true,
+      "note": "One block of three stations, no observatory header or submitter; a second keyword record moves stn."
+    },
+    {
+      "file": "x05-w84-f51-serial.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": true,
+      "note": "Three observatories, each for its own rows; orbit-test for the linkage."
+    },
+    {
+      "file": "x05-w84-f51-linkage-short.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": false,
+      "unmet": {
+        "linkage-ok": [
+          139,
+          140,
+          141
+        ]
+      },
+      "note": "orbit-test's scope leaves out F51: linkage-ok is not met."
+    },
+    {
+      "file": "x05-w84-f51-no-ps.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          132,
+          133,
+          134
+        ],
+        "photometry-ok": [
+          132,
+          133,
+          134
+        ]
+      },
+      "note": "No one vouches for the F51 astrometry and photometry."
+    },
+    {
+      "file": "x05-w84-f51-rubin-twice.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": true,
+      "note": "rubin-test signs twice: its row claims for X05, and its * file claims for all three stations."
+    },
+    {
+      "file": "x05-w84-f51-decam-reach.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          132,
+          133,
+          134
+        ],
+        "photometry-ok": [
+          132,
+          133,
+          134
+        ]
+      },
+      "note": "decam-test names F51, which it is not granted, and ps-test does not sign: F51 is not vouched for."
+    },
+    {
+      "file": "tamper-row.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          26,
+          27,
+          28
+        ],
+        "photometry-ok": [
+          26,
+          27,
+          28
+        ],
+        "linkage-ok": [
+          26,
+          27,
+          28
+        ],
+        "mpc-acceptable": [
+          26,
+          27,
+          28
+        ]
+      },
+      "note": "A magnitude changed after signing: the signature fails."
+    },
+    {
+      "file": "tamper-unknown-key.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": true,
+      "unknown_signatures": [
+        2
+      ],
+      "note": "A signature by a key in no list changes nothing, and is reported as unauthenticated."
+    },
+    {
+      "file": "tamper-no-scope.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          25,
+          26,
+          27
+        ],
+        "photometry-ok": [
+          25,
+          26,
+          27
+        ],
+        "linkage-ok": [
+          25,
+          26,
+          27
+        ],
+        "mpc-acceptable": [
+          25,
+          26,
+          27
+        ]
+      },
+      "note": "Claims with no scope vouch for nothing."
+    },
+    {
+      "file": "time-old.psv",
+      "keylist": "keys.json",
+      "policy": "sarc-maxage.json",
+      "valid": false,
+      "unmet": {
+        "mpc-acceptable": [
+          26,
+          27,
+          28
+        ]
+      },
+      "note": "Signed 19 months before NOW: beyond max_age."
+    },
+    {
+      "file": "time-future.psv",
+      "keylist": "keys.json",
+      "policy": "sarc-maxage.json",
+      "valid": false,
+      "unmet": {
+        "mpc-acceptable": [
+          26,
+          27,
+          28
+        ]
+      },
+      "note": "Signed a day after NOW: ahead of the clock."
+    },
+    {
+      "file": "malformed-crlf.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "malformed": "carriage return",
+      "note": "Malformed: carriage return."
+    },
+    {
+      "file": "malformed-blank-line.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "malformed": "blank line",
+      "note": "Malformed: blank line."
+    },
+    {
+      "file": "malformed-field-count.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "malformed": "field count",
+      "note": "Malformed: field count."
+    },
+    {
+      "file": "malformed-duplicate-stn.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "malformed": "stn twice",
+      "note": "Malformed: stn twice."
+    },
+    {
+      "file": "malformed-radar.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "malformed": "radar: no stn",
+      "note": "Malformed: radar: no stn."
+    },
+    {
+      "file": "malformed-data-first.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "malformed": "data record before keyword record",
+      "note": "Malformed: data record before keyword record."
+    },
+    {
+      "file": "malformed-bad-station.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "malformed": "station not 3 or 4 letters and digits",
+      "note": "Malformed: station not 3 or 4 letters and digits."
+    },
+    {
+      "file": "malformed-lowercase.psv",
+      "keylist": "keys.json",
+      "policy": "sarc.json",
+      "valid": false,
+      "unmet": {
+        "astrometry-ok": [
+          26,
+          27,
+          28
+        ],
+        "photometry-ok": [
+          26,
+          27,
+          28
+        ],
+        "linkage-ok": [
+          26,
+          27,
+          28
+        ],
+        "mpc-acceptable": [
+          26,
+          27,
+          28
+        ]
+      },
+      "note": "Not malformed: x05 is a station, but not X05."
+    }
+  ]
+}

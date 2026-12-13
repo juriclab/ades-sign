@@ -1,0 +1,13 @@
+{
+  "require": [
+    {
+      "claim": "astrometry-ok"
+    },
+    {
+      "claim": "photometry-ok"
+    },
+    {
+      "claim": "linkage-ok"
+    }
+  ]
+}
