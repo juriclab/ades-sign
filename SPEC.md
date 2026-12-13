@@ -142,6 +142,56 @@ trusting a key when it expires.
 A private key is kept in a PEM file: a PKCS#8 key, or two (ML-DSA-65 first) for a composite. It is encrypted with
 a passphrase (PBES2: scrypt with N = 2^17, r = 8, p = 1, and AES-256-CBC), unless made without one.
 
+## Key registry
+
+A **key registry** publishes one key list for many signers, kept apart from the software that verifies with it. It
+is a git repository; signers add and retire their keys by pull request. Its published list is served over HTTPS
+at a fixed URL, and has one more field, `updated`, when it was built (UTC, `YYYY-MM-DDTHH:MM:SSZ`):
+
+```json
+{"updated": "2026-12-13T18:00:00Z", "keys": [ ... ]}
+```
+
+The repository holds a directory for each role, `signers/<role>/`, with that signer's entries (`keys.json`) and
+what its claims mean (`README.md`). Each directory is owned by its signer (CODEOWNERS): a change to it needs that
+signer's approval and the registry maintainers'. So a signer cannot add a key with another signer's role. On every
+change, the registry's CI joins the directories into the published list and refuses it unless:
+
+- it is a valid key list (Keys), and each entry's `role` is that of its directory;
+- every entry of the list it replaces is in it, unchanged but for a `retired` date added. Entries are never
+  removed or edited: a key leaves the list only by being retired.
+
+A registry is trusted as a whole: whoever can merge to it can add a key. Its trust rests on its review rules, its
+host and HTTPS.
+
+### Fetching and the cache
+
+Without `--keylist`, `ades-sign verify` uses the registry at the URL built into it, unless `ADES_SIGN_REGISTRY`
+names another. It keeps the list it last fetched in a cache (`$XDG_CACHE_HOME/ades-sign/`, by default
+`~/.cache/ades-sign/`), with the time of the last fetch and every retirement it has seen.
+
+It fetches the list, at most once a run:
+
+- when the cache is empty, or its last fetch was 7 days ago or more;
+- when a signature's fingerprint is not in the cached list, if the last fetch was an hour ago or more (so a
+  file cannot make it fetch on every run).
+
+A fetched list replaces the cached one only if it is a valid key list, its `updated` is not older than the cached
+list's, and every key retired in the cache is retired in it, on the same date. Otherwise the verifier keeps the
+cached list and fails with an error: the registry, or something between, served an old or altered list. So once a
+verifier has seen a key retired, no list brings it back.
+
+If the fetch fails (no network, the host is down), the verifier uses the cached list, if it has one, and warns
+that it could not refresh. If the cached list's `updated` is 30 days old or more, it fails with an error instead:
+a stale list may still trust a key retired since.
+
+With `--offline` it never fetches: it verifies with the cached list, and fails with an error if there is none.
+It warns if that list is 30 days old or more, but verifies.
+
+`ades-sign verify` reports which list it used (the registry's URL or the `--keylist` file) and, for the registry's,
+its `updated`. With `--keylist` nothing is fetched, the cache is neither read nor written, and the list is trusted
+as given.
+
 ## Verification
 
 1. If the file is malformed, it is **invalid**.
@@ -221,7 +271,9 @@ its digest), and no more:
   it was signed. That is the point for a compromised key; for a routine change of key, re-sign any file still in
   transit.
 - **The key list is trusted as given.** An old copy of a key list brings back the keys it lists, retired since or
-  not, until they expire. Verify with a current list.
+  not, until they expire. Verify with a current list: a registry's cache is at most 7 days old when it can be
+  refreshed, and remembers every retirement it has seen (Key registry). A key retired in the registry stays trusted
+  by a verifier until its next fetch, up to 7 days later.
 - **Post-quantum protection** needs a post-quantum key (`mldsa65-ed25519-sha512` or `ml-dsa-65`), and starts only
   once no current key of the required role is Ed25519 alone and the policy no longer accepts `ed25519`.
 - **The bytes are not unique.** The attribute and signature lines of a required signature are fixed by its
