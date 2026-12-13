@@ -1,0 +1,83 @@
+# version=2022
+# observatory
+! mpcCode X05
+! name Test Rubin
+# submitter
+! name V. Rubin LSST
+# observers
+! name V. Rubin LSST
+# measurers
+! name V. Rubin LSST
+# telescope
+! design Reflector
+! aperture 4.0
+! detector CCD
+# comment
+! line A made-up file for testing ades-sign: the observations are not real.
+! line X-ADES-SIG:v1
+! line X-ADES-SIG:1:key:72666c1a40964ac337b5cc9d2343ef06fa2ecdedb3fa16a8bf2227766a4648dc
+! line X-ADES-SIG:1:alg:ed25519
+! line X-ADES-SIG:1:a:time:2027-01-10T12:00:00Z
+! line X-ADES-SIG:1:a:claims:astrometry-ok photometry-ok
+! line X-ADES-SIG:1:a:scope:X05/02
+! line X-ADES-SIG:1:001:Q26UUvPaErL5SLacZUYL8n2uefco5gDdg4Ke0Q8IruNrdlW9ahu3Q8ljMVoDP2wBsocqA/zLpl+a
+! line X-ADES-SIG:1:002:WDth1oiGBg==
+! line X-ADES-SIG:2:key:c28085b0b9bd5ba42be0aadbe51c4167ca25e46a4aedbbc148e06b5d7e56e113
+! line X-ADES-SIG:2:alg:ed25519
+! line X-ADES-SIG:2:a:time:2027-01-10T12:00:00Z
+! line X-ADES-SIG:2:a:claims:astrometry-ok photometry-ok
+! line X-ADES-SIG:2:a:scope:W84/10
+! line X-ADES-SIG:2:001:5VEgsNBE2hak66RGWYYMq6rKlyOEhNj+Rw0Q0QUWZa46QVezAyD9UkB4ooqXLRf/L7z+IHEau57j
+! line X-ADES-SIG:2:002:7EuRcKYFBQ==
+! line X-ADES-SIG:3:key:fbc6694d0ac2e5a81e9b14665ee09146fb4137f88b04b0b335b336237ffc45c1
+! line X-ADES-SIG:3:alg:ed25519
+! line X-ADES-SIG:3:a:time:2027-01-10T12:00:00Z
+! line X-ADES-SIG:3:a:claims:astrometry-ok photometry-ok
+! line X-ADES-SIG:3:a:scope:F51/00
+! line X-ADES-SIG:3:001:jKqWhs6mTYlQWTyS5r6h56yX/X49CT4yV9G299ONq4L+zyVzo5Pj7kicwoHEYRM+0YrzEMf3hYp8
+! line X-ADES-SIG:3:002:D7fjg74ECA==
+! line X-ADES-SIG:4:key:8522db31faa3bcf22e26635924974e59438e88141a9fc4c4cf1dbb39c9f24a02
+! line X-ADES-SIG:4:alg:ed25519
+! line X-ADES-SIG:4:a:time:2027-01-10T12:00:00Z
+! line X-ADES-SIG:4:a:claims:linkage-ok
+! line X-ADES-SIG:4:a:scope:X05 W84 F51
+! line X-ADES-SIG:4:001:tCvSjp6v0QvwNEUmuAKSUohscfPQwmAl47tFtnBcXMk7+ZOUqwUVx/f73A/aPa2v8BKdSSh1CmCA
+! line X-ADES-SIG:4:002:rIA1SIsCAA==
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA |rmsDec|astCat|mag   |rmsMag|band
+T0001  | CCD|X05 |2026-11-01T04:00:00.000Z| 40.05000000| 10.02000000|0.1000|0.1000| Gaia3|21.100|0.0500|   r
+T0002  | CCD|X05 |2026-11-01T05:00:00.000Z| 40.10000000| 10.04000000|0.1000|0.1000| Gaia3|21.200|0.0500|   r
+T0003  | CCD|X05 |2026-11-02T03:00:00.000Z| 40.15000000| 10.06000000|0.1000|0.1000| Gaia3|21.300|0.0500|   r
+# observatory
+! mpcCode W84
+! name Test Blanco
+# submitter
+! name M. Juric
+# observers
+! name M. Juric
+# measurers
+! name M. Juric
+# telescope
+! design Reflector
+! aperture 4.0
+! detector CCD
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA |rmsDec|astCat|mag   |rmsMag|band
+T0004  | CCD|W84 |2026-11-02T04:00:00.000Z| 40.20000000| 10.08000000|0.1000|0.1000| Gaia3|21.400|0.0500|   r
+T0005  | CCD|W84 |2026-11-02T05:00:00.000Z| 40.25000000| 10.10000000|0.1000|0.1000| Gaia3|21.500|0.0500|   r
+T0006  | CCD|W84 |2026-11-03T03:00:00.000Z| 40.30000000| 10.12000000|0.1000|0.1000| Gaia3|21.600|0.0500|   r
+# observatory
+! mpcCode F51
+! name Test Pan-STARRS
+# submitter
+! name P. S. MOPS
+# observers
+! name P. S. MOPS
+# measurers
+! name P. S. MOPS
+# telescope
+! design Reflector
+! aperture 4.0
+! detector CCD
+trkSub |mode|stn |obsTime                 |ra          |dec         |rmsRA |rmsDec|astCat|mag   |rmsMag|band
+T0007  | CCD|F51 |2026-11-03T04:00:00.000Z| 40.35000000| 10.14000000|0.1000|0.1000| Gaia3|21.700|0.0500|   r
+T0008  | CCD|F51 |2026-11-03T05:00:00.000Z| 40.40000000| 10.16000000|0.1000|0.1000| Gaia3|21.800|0.0500|   r
+T0009  | CCD|F51 |2026-11-04T03:00:00.000Z| 40.45000000| 10.18000000|0.1000|0.1000| Gaia3|21.900|0.0500|   r

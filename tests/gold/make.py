@@ -1,11 +1,14 @@
 """Writes the gold sample: test keys, key lists, policies, signed PSV files and expected.json (README.md).
 
-Run from the repository root: python tests/gold/make.py [--new-keys]
+Run from the repository root: python tests/gold/make.py [--new-keys] [--programs PROGRAM_CODES_JSON]
 
 The keys are kept unless --new-keys is given, so a rerun changes only what the generator changes (and the
 composite signatures, which are randomised). The expected outcomes are written by hand below, from SPEC.md: they
 are not computed by the verifier they test. Line numbers are found by searching the finished files for each
 observation's trkSub, not by parsing them.
+
+programs.json is the MPC's list of program codes, cut to the stations the sample uses; it is kept unless
+--programs names a copy of the whole list to cut it from again.
 """
 
 import json
@@ -41,7 +44,15 @@ SIGNERS = {  # signer: (algorithm, grants)
     "orbit-x05": ("ed25519", [(["linkage-ok"], ["X05"])]),
     "orbit-w84": ("ed25519", [(["linkage-ok"], ["W84"])]),
     "prog-test": ("ed25519", [(["astrometry-ok"], ["X05/04"])]),
+    "x05-prog-test": ("ed25519", [(AP, ["X05/02"])]),
+    "w84-prog-test": ("ed25519", [(AP, ["W84/10"])]),
+    "f51-prog-test": ("ed25519", [(AP, ["F51/00"])]),
 }
+STATIONS = ("X05", "W84", "F51", "260")  # the stations of programs.json
+# Real submitters, as the MPC's list of program codes has them: Rubin's own program at X05, Pan-STARRS's own at
+# F51, and at W84 (all of whose programs are people's) the owner of this repository, with their agreement. G. Forti
+# has two programs at 260, so that name's program is ambiguous.
+REAL = {"X05": "V. Rubin LSST", "W84": "M. Juric", "F51": "P. S. MOPS", "260": "G. Forti"}
 STRANGER = "stranger-test"  # a key in no key list
 
 POLICIES = {
@@ -74,7 +85,7 @@ KEYWORD = (
 REORDERED = (
     "trkSub |mode|obsTime                 |ra          |dec         |stn |rmsRA |rmsDec|astCat|mag   |rmsMag|band\n"
 )
-NAMES = {"X05": "Test Rubin", "W84": "Test Blanco", "F51": "Test Pan-STARRS"}
+NAMES = {"X05": "Test Rubin", "W84": "Test Blanco", "F51": "Test Pan-STARRS", "260": "Test Station 260"}
 
 
 def row(trk, stn, i, reordered=False):
@@ -94,9 +105,12 @@ def block(stn, first, n, start, comment=False, submitter=None):
     return ("# version=2022\n" if first else "") + head + (COMMENT if comment else "") + KEYWORD + rows
 
 
-def blocks(*stns, n=3):
-    """A file of one block per station, n observations each."""
-    return "".join(block(s, i == 0, n, 1 + i * n, comment=i == 0) for i, s in enumerate(stns))
+def blocks(*stns, n=3, submitters=None):
+    """A file of one block per station, n observations each, with submitters ({station: name}) as given."""
+    submitters = submitters or {}
+    return "".join(
+        block(s, i == 0, n, 1 + i * n, comment=i == 0, submitter=submitters.get(s)) for i, s in enumerate(stns)
+    )
 
 
 def mixed():
@@ -467,10 +481,285 @@ def build(ks):
         unmet={c: trks(lower, "x05") for c in CLAIMS},
         note="Not malformed: x05 is a station, but not X05.",
     )
+
+    real = blocks("X05", "W84", "F51", submitters=REAL)
+    progs = signed(
+        real,
+        (ks["x05-prog-test"], AP, "X05/02", TIME),
+        (ks["w84-prog-test"], AP, "W84/10", TIME),
+        (ks["f51-prog-test"], AP, "F51/00", TIME),
+        (O, ["linkage-ok"], "X05 W84 F51", TIME),
+    )
+    case(
+        "x05-w84-f51-programs.psv",
+        progs,
+        "keys.json",
+        "app-link.json",
+        True,
+        note="Real submitters' programs (X05/02, W84/10, F51/00), each vouched for by a signer granted only it.",
+    )
     return files, cases
 
 
+def unsigned():
+    """{file name: text} of the unsigned files the scope and signing cases start from."""
+    return {
+        "x05-single.psv": blocks("X05"),
+        "x05-w84.psv": blocks("X05", "W84"),
+        "x05-w84-f51.psv": blocks("X05", "W84", "F51"),
+        "x05-w84-f51-programs.psv": blocks("X05", "W84", "F51", submitters=REAL),
+        "x05-programme-four.psv": block("X05", True, 3, 1, comment=True, submitter="T. Programme Four"),
+        "x05-260-ambiguous.psv": blocks("X05", "260", submitters=REAL),
+        "x05-two-programs.psv": block("X05", True, 3, 1, comment=True, submitter="V. Rubin LSST")
+        + block("X05", False, 3, 4, submitter="V. Rubin PreopsComCam"),
+        "mixed-block-noheader.psv": mixed(),
+        "malformed-blank-line.psv": blocks("X05").replace(KEYWORD, KEYWORD + "\n"),
+    }
+
+
+def scopes():
+    """What ades-sign scope must print for each unsigned file: the scope, and why a station is bare."""
+
+    def sc(file, scope, bare=None, note=""):
+        return {"file": f"unsigned/{file}", "scope": scope, "bare": bare or {}, "note": note}
+
+    return [
+        sc("x05-w84-f51-programs.psv", ["X05/02", "W84/10", "F51/00"], note="Each submitter has one program."),
+        sc("x05-programme-four.psv", ["X05"], {"X05": "no entry"}, "An invented submitter: no program."),
+        sc("x05-single.psv", ["X05"], {"X05": "no entry"}, "An invented submitter: no program."),
+        sc(
+            "mixed-block-noheader.psv",
+            ["X05", "W84", "F51"],
+            {s: "no submitter" for s in ("X05", "W84", "F51")},
+            "No header, so no submitter: bare stations.",
+        ),
+        sc(
+            "x05-260-ambiguous.psv",
+            ["X05/02", "260"],
+            {"260": "more than one program: 09 0I"},
+            "G. Forti has two programs at 260.",
+        ),
+        sc("x05-two-programs.psv", ["X05/02", "X05/01"], note="Two blocks of X05, with different programs."),
+    ]
+
+
+def signings(files, plain):
+    """What ades-sign sign must do (SPEC.md, Signing), at NOW: refuse, or sign with the scope and warnings given,
+    vouching for the observations listed (line numbers in the file before signing)."""
+
+    def sg(
+        file,
+        signer,
+        claims,
+        scope,
+        result,
+        keylist="keys.json",
+        force=False,
+        signed_scope=None,
+        vouches=None,
+        left_out=None,
+        warn=None,
+        refuse=None,
+        note="",
+    ):
+        text = plain[file[9:]] if file.startswith("unsigned/") else files[file].decode()
+        c = {
+            "file": file,
+            "signer": signer,
+            "claims": claims,
+            "scope": scope,
+            "keylist": keylist,
+            "force": force,
+            "result": result,
+        }
+        if signed_scope:
+            c["signed_scope"] = signed_scope
+        if vouches:
+            c["vouches"] = {claim: lines_of(text.encode(), trks(text, *stns)) for claim, stns in vouches.items()}
+        if left_out:
+            c["left_out"] = left_out
+        if warn:
+            c["warn"] = warn
+        if refuse:
+            c["refuse"] = refuse
+        c["note"] = note
+        return c
+
+    u = "unsigned/"
+    return [
+        sg(
+            f"{u}x05-w84.psv",
+            "decam-test",
+            AP,
+            "W84 X05",
+            "refused",
+            refuse="not granted: X05",
+            note="An explicit scope with a station the signer is not granted.",
+        ),
+        sg(
+            f"{u}x05-w84.psv",
+            "decam-test",
+            AP,
+            "W84 X05",
+            "signed",
+            force=True,
+            signed_scope="W84 X05",
+            vouches={c: ["W84"] for c in AP},
+            warn=["not granted: X05"],
+            note="--force signs anyway (before a grant is made, say); it vouches for W84 only, for now.",
+        ),
+        sg(
+            f"{u}x05-w84.psv",
+            "decam-test",
+            AP,
+            "auto",
+            "signed",
+            signed_scope="W84",
+            vouches={c: ["W84"] for c in AP},
+            left_out={"X05": "not granted"},
+            note="--scope auto keeps what the signer is granted.",
+        ),
+        sg(
+            f"{u}x05-w84-f51.psv",
+            "orbit-test",
+            ["linkage-ok"],
+            "X05 W84",
+            "signed",
+            signed_scope="X05 W84",
+            vouches={"linkage-ok": ["X05", "W84"]},
+            warn=["file claim linkage-ok leaves out F51"],
+            note="A file claim whose scope leaves out observations can meet no requirement: warned.",
+        ),
+        sg(
+            f"{u}x05-w84-f51-programs.psv",
+            "x05-prog-test",
+            AP,
+            "auto",
+            "signed",
+            signed_scope="X05/02",
+            vouches={c: ["X05"] for c in AP},
+            left_out={"W84/10": "not granted", "F51/00": "not granted"},
+            note="The program comes from the submitter and the MPC's list.",
+        ),
+        sg(
+            f"{u}x05-w84-f51-programs.psv",
+            "prog-test",
+            ["astrometry-ok"],
+            "auto",
+            "refused",
+            refuse="nothing granted",
+            note="prog-test is granted X05/04; the file's X05 program is 02.",
+        ),
+        sg(
+            f"{u}x05-single.psv",
+            "rubin-test",
+            ["foo-ok"],
+            "X05",
+            "refused",
+            refuse="claim not defined: foo-ok",
+            note="A claim the key list does not define.",
+        ),
+        sg(
+            f"{u}x05-single.psv",
+            STRANGER,
+            AP,
+            "X05",
+            "refused",
+            refuse="key not in the key list",
+            note="A key in no key list.",
+        ),
+        sg(
+            f"{u}x05-single.psv",
+            "rubin-test",
+            AP,
+            "X05",
+            "refused",
+            keylist="keys-states.json",
+            refuse="key retired",
+            note="A retired key.",
+        ),
+        sg(
+            f"{u}x05-w84.psv",
+            "decam-test",
+            AP,
+            "W84",
+            "signed",
+            keylist="keys-states.json",
+            signed_scope="W84",
+            vouches={c: ["W84"] for c in AP},
+            warn=["key not yet active"],
+            note="A key not yet active signs, warned: its signatures count once it is.",
+        ),
+        sg(
+            f"{u}malformed-blank-line.psv",
+            "rubin-test",
+            AP,
+            "X05",
+            "refused",
+            refuse="malformed: blank line",
+            note="A file a verifier would call malformed.",
+        ),
+        sg(
+            f"{u}x05-single.psv",
+            "decam-test",
+            AP,
+            "W84",
+            "refused",
+            refuse="scope names none of the file's stations",
+            note="A scope that covers no observation.",
+        ),
+        sg(
+            f"{u}x05-two-programs.psv",
+            "x05-prog-test",
+            AP,
+            "auto",
+            "refused",
+            refuse="would vouch for X05/01, not granted",
+            note="Keeping X05/02 and leaving out X05/01 would vouch for all X05 observations: refused.",
+        ),
+        sg(
+            f"{u}x05-two-programs.psv",
+            "x05-prog-test",
+            AP,
+            "X05/02",
+            "refused",
+            refuse="scope names X05/02; the file's X05 observations have programs 01 02",
+            note="An explicit scope naming fewer programs than the station's observations have.",
+        ),
+        sg(
+            "tamper-row.psv",
+            "rubin-test",
+            AP,
+            "X05",
+            "refused",
+            refuse="signature 1 is not valid",
+            note="A file changed since an earlier signer signed it.",
+        ),
+        sg(
+            f"{u}x05-260-ambiguous.psv",
+            "rubin-test",
+            AP,
+            "auto",
+            "signed",
+            signed_scope="X05/02",
+            vouches={c: ["X05"] for c in AP},
+            left_out={"260": "not granted"},
+            note="rubin-test's bare X05 grant covers X05/02; 260 is not granted.",
+        ),
+    ]
+
+
+def programs():
+    """Writes programs.json, cut from the whole list if --programs names it; keeps it otherwise."""
+    if "--programs" in sys.argv:
+        whole = json.loads(Path(sys.argv[sys.argv.index("--programs") + 1]).read_text())
+        cut = [e for e in whole if e["observatory_code"] in STATIONS]
+        (GOLD / "programs.json").write_text(json.dumps(cut, indent=1) + "\n")
+    assert (GOLD / "programs.json").exists(), "programs.json is missing: give --programs"
+
+
 def main():
+    programs()
     ks = keys("--new-keys" in sys.argv)
     lists = {
         "keys.json": keylist(ks),
@@ -493,7 +782,19 @@ def main():
         old.unlink()
     for name, data in files.items():
         (GOLD / "psv" / name).write_bytes(data)
-    expected = {"now": NOW, "cases": cases}
+    plain = unsigned()
+    (GOLD / "psv" / "unsigned").mkdir(exist_ok=True)
+    for old in (GOLD / "psv" / "unsigned").glob("*.psv"):
+        old.unlink()
+    for name, text in plain.items():
+        (GOLD / "psv" / "unsigned" / name).write_text(text)
+    expected = {
+        "now": NOW,
+        "programs": "programs.json",
+        "cases": cases,
+        "scopes": scopes(),
+        "signings": signings(files, plain),
+    }
     (GOLD / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")
     print(f"{len(files)} files, {len(cases)} cases")
 

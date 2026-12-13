@@ -115,6 +115,45 @@
           ]
         }
       ]
+    },
+    "x05-prog-test": {
+      "grants": [
+        {
+          "claims": [
+            "astrometry-ok",
+            "photometry-ok"
+          ],
+          "scope": [
+            "X05/02"
+          ]
+        }
+      ]
+    },
+    "w84-prog-test": {
+      "grants": [
+        {
+          "claims": [
+            "astrometry-ok",
+            "photometry-ok"
+          ],
+          "scope": [
+            "W84/10"
+          ]
+        }
+      ]
+    },
+    "f51-prog-test": {
+      "grants": [
+        {
+          "claims": [
+            "astrometry-ok",
+            "photometry-ok"
+          ],
+          "scope": [
+            "F51/00"
+          ]
+        }
+      ]
     }
   },
   "keys": [
@@ -177,6 +216,33 @@
       "signer": "prog-test",
       "alg": "ed25519",
       "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEANpR06U56JZexHjFdiuhqXL/WDllXskFgiI2ckTQJWVQ=\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    },
+    {
+      "name": "x05-prog-test-2026a",
+      "signer": "x05-prog-test",
+      "alg": "ed25519",
+      "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEANmwkt9CVL9AraYE0qXehxoQW+OHrl3WN+ZV9kcB9Kxo=\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    },
+    {
+      "name": "w84-prog-test-2026a",
+      "signer": "w84-prog-test",
+      "alg": "ed25519",
+      "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA4G1+Vtp9u5lmZTeDCiQeuIxnhrtPUyXkqxLvYOtStQc=\n-----END PUBLIC KEY-----\n",
+      "added": "2026-12-01T00:00:00Z",
+      "active": "2026-12-04T00:00:00Z",
+      "expires": "2028-11-30"
+    },
+    {
+      "name": "f51-prog-test-2026a",
+      "signer": "f51-prog-test",
+      "alg": "ed25519",
+      "public": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAnuoh5ggG+LtQ3ggsDjNzKvi+vhykdZfH8Hya7GXzkwc=\n-----END PUBLIC KEY-----\n",
       "added": "2026-12-01T00:00:00Z",
       "active": "2026-12-04T00:00:00Z",
       "expires": "2028-11-30"

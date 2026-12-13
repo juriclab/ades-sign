@@ -1,5 +1,6 @@
 {
   "now": "2027-01-15T00:00:00Z",
+  "programs": "programs.json",
   "cases": [
     {
       "file": "x05-single.psv",
@@ -431,6 +432,391 @@
         ]
       },
       "note": "Not malformed: x05 is a station, but not X05."
+    },
+    {
+      "file": "x05-w84-f51-programs.psv",
+      "keylist": "keys.json",
+      "policy": "app-link.json",
+      "valid": true,
+      "note": "Real submitters' programs (X05/02, W84/10, F51/00), each vouched for by a signer granted only it."
+    }
+  ],
+  "scopes": [
+    {
+      "file": "unsigned/x05-w84-f51-programs.psv",
+      "scope": [
+        "X05/02",
+        "W84/10",
+        "F51/00"
+      ],
+      "bare": {},
+      "note": "Each submitter has one program."
+    },
+    {
+      "file": "unsigned/x05-programme-four.psv",
+      "scope": [
+        "X05"
+      ],
+      "bare": {
+        "X05": "no entry"
+      },
+      "note": "An invented submitter: no program."
+    },
+    {
+      "file": "unsigned/x05-single.psv",
+      "scope": [
+        "X05"
+      ],
+      "bare": {
+        "X05": "no entry"
+      },
+      "note": "An invented submitter: no program."
+    },
+    {
+      "file": "unsigned/mixed-block-noheader.psv",
+      "scope": [
+        "X05",
+        "W84",
+        "F51"
+      ],
+      "bare": {
+        "X05": "no submitter",
+        "W84": "no submitter",
+        "F51": "no submitter"
+      },
+      "note": "No header, so no submitter: bare stations."
+    },
+    {
+      "file": "unsigned/x05-260-ambiguous.psv",
+      "scope": [
+        "X05/02",
+        "260"
+      ],
+      "bare": {
+        "260": "more than one program: 09 0I"
+      },
+      "note": "G. Forti has two programs at 260."
+    },
+    {
+      "file": "unsigned/x05-two-programs.psv",
+      "scope": [
+        "X05/02",
+        "X05/01"
+      ],
+      "bare": {},
+      "note": "Two blocks of X05, with different programs."
+    }
+  ],
+  "signings": [
+    {
+      "file": "unsigned/x05-w84.psv",
+      "signer": "decam-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "W84 X05",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "not granted: X05",
+      "note": "An explicit scope with a station the signer is not granted."
+    },
+    {
+      "file": "unsigned/x05-w84.psv",
+      "signer": "decam-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "W84 X05",
+      "keylist": "keys.json",
+      "force": true,
+      "result": "signed",
+      "signed_scope": "W84 X05",
+      "vouches": {
+        "astrometry-ok": [
+          35,
+          36,
+          37
+        ],
+        "photometry-ok": [
+          35,
+          36,
+          37
+        ]
+      },
+      "warn": [
+        "not granted: X05"
+      ],
+      "note": "--force signs anyway (before a grant is made, say); it vouches for W84 only, for now."
+    },
+    {
+      "file": "unsigned/x05-w84.psv",
+      "signer": "decam-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "auto",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "signed",
+      "signed_scope": "W84",
+      "vouches": {
+        "astrometry-ok": [
+          35,
+          36,
+          37
+        ],
+        "photometry-ok": [
+          35,
+          36,
+          37
+        ]
+      },
+      "left_out": {
+        "X05": "not granted"
+      },
+      "note": "--scope auto keeps what the signer is granted."
+    },
+    {
+      "file": "unsigned/x05-w84-f51.psv",
+      "signer": "orbit-test",
+      "claims": [
+        "linkage-ok"
+      ],
+      "scope": "X05 W84",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "signed",
+      "signed_scope": "X05 W84",
+      "vouches": {
+        "linkage-ok": [
+          18,
+          19,
+          20,
+          35,
+          36,
+          37
+        ]
+      },
+      "warn": [
+        "file claim linkage-ok leaves out F51"
+      ],
+      "note": "A file claim whose scope leaves out observations can meet no requirement: warned."
+    },
+    {
+      "file": "unsigned/x05-w84-f51-programs.psv",
+      "signer": "x05-prog-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "auto",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "signed",
+      "signed_scope": "X05/02",
+      "vouches": {
+        "astrometry-ok": [
+          18,
+          19,
+          20
+        ],
+        "photometry-ok": [
+          18,
+          19,
+          20
+        ]
+      },
+      "left_out": {
+        "W84/10": "not granted",
+        "F51/00": "not granted"
+      },
+      "note": "The program comes from the submitter and the MPC's list."
+    },
+    {
+      "file": "unsigned/x05-w84-f51-programs.psv",
+      "signer": "prog-test",
+      "claims": [
+        "astrometry-ok"
+      ],
+      "scope": "auto",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "nothing granted",
+      "note": "prog-test is granted X05/04; the file's X05 program is 02."
+    },
+    {
+      "file": "unsigned/x05-single.psv",
+      "signer": "rubin-test",
+      "claims": [
+        "foo-ok"
+      ],
+      "scope": "X05",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "claim not defined: foo-ok",
+      "note": "A claim the key list does not define."
+    },
+    {
+      "file": "unsigned/x05-single.psv",
+      "signer": "stranger-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "X05",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "key not in the key list",
+      "note": "A key in no key list."
+    },
+    {
+      "file": "unsigned/x05-single.psv",
+      "signer": "rubin-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "X05",
+      "keylist": "keys-states.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "key retired",
+      "note": "A retired key."
+    },
+    {
+      "file": "unsigned/x05-w84.psv",
+      "signer": "decam-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "W84",
+      "keylist": "keys-states.json",
+      "force": false,
+      "result": "signed",
+      "signed_scope": "W84",
+      "vouches": {
+        "astrometry-ok": [
+          35,
+          36,
+          37
+        ],
+        "photometry-ok": [
+          35,
+          36,
+          37
+        ]
+      },
+      "warn": [
+        "key not yet active"
+      ],
+      "note": "A key not yet active signs, warned: its signatures count once it is."
+    },
+    {
+      "file": "unsigned/malformed-blank-line.psv",
+      "signer": "rubin-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "X05",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "malformed: blank line",
+      "note": "A file a verifier would call malformed."
+    },
+    {
+      "file": "unsigned/x05-single.psv",
+      "signer": "decam-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "W84",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "scope names none of the file's stations",
+      "note": "A scope that covers no observation."
+    },
+    {
+      "file": "unsigned/x05-two-programs.psv",
+      "signer": "x05-prog-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "auto",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "would vouch for X05/01, not granted",
+      "note": "Keeping X05/02 and leaving out X05/01 would vouch for all X05 observations: refused."
+    },
+    {
+      "file": "unsigned/x05-two-programs.psv",
+      "signer": "x05-prog-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "X05/02",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "scope names X05/02; the file's X05 observations have programs 01 02",
+      "note": "An explicit scope naming fewer programs than the station's observations have."
+    },
+    {
+      "file": "tamper-row.psv",
+      "signer": "rubin-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "X05",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "refused",
+      "refuse": "signature 1 is not valid",
+      "note": "A file changed since an earlier signer signed it."
+    },
+    {
+      "file": "unsigned/x05-260-ambiguous.psv",
+      "signer": "rubin-test",
+      "claims": [
+        "astrometry-ok",
+        "photometry-ok"
+      ],
+      "scope": "auto",
+      "keylist": "keys.json",
+      "force": false,
+      "result": "signed",
+      "signed_scope": "X05/02",
+      "vouches": {
+        "astrometry-ok": [
+          18,
+          19,
+          20
+        ],
+        "photometry-ok": [
+          18,
+          19,
+          20
+        ]
+      },
+      "left_out": {
+        "260": "not granted"
+      },
+      "note": "rubin-test's bare X05 grant covers X05/02; 260 is not granted."
     }
   ]
 }

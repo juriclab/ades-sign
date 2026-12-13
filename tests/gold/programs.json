@@ -1,0 +1,1388 @@
+[
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "F. Manca",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "F. Manca"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 1,
+  "program_code_base62": "01",
+  "program_code": "1",
+  "contact_name": "A. Doppler",
+  "additional_coinvestigators": "A. Gnadig,R. Stoss",
+  "contact_name_latex": "A. Gnadig, A. Doppler, R. Stoss"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 1,
+  "program_code_base62": "01",
+  "program_code": "1",
+  "contact_name": "A. Gnadig",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. Gnadig, A. Doppler, R. Stoss"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 1,
+  "program_code_base62": "01",
+  "program_code": "1",
+  "contact_name": "R. Stoss",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. Gnadig, A. Doppler, R. Stoss"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 2,
+  "program_code_base62": "02",
+  "program_code": "2",
+  "contact_name": "A. Boattini",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. Boattini"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 3,
+  "program_code_base62": "03",
+  "program_code": "3",
+  "contact_name": "V. S. Casulli",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "V. S. Casulli"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 4,
+  "program_code_base62": "04",
+  "program_code": "4",
+  "contact_name": "A. Lowe",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. Lowe, G. Billings"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 5,
+  "program_code_base62": "05",
+  "program_code": "5",
+  "contact_name": "E. Colombini",
+  "additional_coinvestigators": "R. Di Luca",
+  "contact_name_latex": "R. Di Luca, E. Colombini"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 5,
+  "program_code_base62": "05",
+  "program_code": "5",
+  "contact_name": "R. Di Luca",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "R. Di Luca, E. Colombini"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 6,
+  "program_code_base62": "06",
+  "program_code": "6",
+  "contact_name": "E. O. Ofek",
+  "additional_coinvestigators": "I. Manulis",
+  "contact_name_latex": "I. Manulis, E. O. Ofek"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 6,
+  "program_code_base62": "06",
+  "program_code": "6",
+  "contact_name": "I. Manulis",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "I. Manulis, E. O. Ofek"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 7,
+  "program_code_base62": "07",
+  "program_code": "7",
+  "contact_name": "F. Mallia",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "F. Mallia"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 8,
+  "program_code_base62": "08",
+  "program_code": "8",
+  "contact_name": "D. D. Balam",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "D. D. Balam"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 9,
+  "program_code_base62": "09",
+  "program_code": "9",
+  "contact_name": "F. Anzellini",
+  "additional_coinvestigators": "G. Forti,R. Haver",
+  "contact_name_latex": "F. Anzellini, R. Haver, G. Forti"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 9,
+  "program_code_base62": "09",
+  "program_code": "9",
+  "contact_name": "G. Forti",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "F. Anzellini, R. Haver, G. Forti"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 9,
+  "program_code_base62": "09",
+  "program_code": "9",
+  "contact_name": "R. Haver",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "F. Anzellini, R. Haver, G. Forti"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 10,
+  "program_code_base62": "0A",
+  "program_code": "!",
+  "contact_name": "J. Larsen",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Larsen"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 11,
+  "program_code_base62": "0B",
+  "program_code": "\"",
+  "contact_name": "P. Kusnirak",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. Kusnirak"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 12,
+  "program_code_base62": "0C",
+  "program_code": "#",
+  "contact_name": "E. Rhoads",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "E. Rhoads"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 13,
+  "program_code_base62": "0D",
+  "program_code": "$",
+  "contact_name": "G. V. Williams",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "G. V. Williams"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 14,
+  "program_code_base62": "0E",
+  "program_code": "%",
+  "contact_name": "S. F. Hoenig",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "S. F. Hoenig, S. F. H\\\"onig"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 15,
+  "program_code_base62": "0F",
+  "program_code": "&",
+  "contact_name": "R. Matson",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "R. Matson [Rob Matson]"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 16,
+  "program_code_base62": "0G",
+  "program_code": "'",
+  "contact_name": "M. Meyer",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. Meyer"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 17,
+  "program_code_base62": "0H",
+  "program_code": "(",
+  "contact_name": "J. Bedient",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Bedient"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 18,
+  "program_code_base62": "0I",
+  "program_code": ")",
+  "contact_name": "G. Forti",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "G. Forti"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 19,
+  "program_code_base62": "0J",
+  "program_code": "*",
+  "contact_name": "K. Sarneczky",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "K. Sarneczky, K. S\\'arneczky"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 20,
+  "program_code_base62": "0K",
+  "program_code": "+",
+  "contact_name": "L. D. Schmadel",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "L. D. Schmadel"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 21,
+  "program_code_base62": "0L",
+  "program_code": ",",
+  "contact_name": "J. Lacruz",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Lacruz"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 22,
+  "program_code_base62": "0M",
+  "program_code": "-",
+  "contact_name": "G. Hahn",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "G. Hahn"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 23,
+  "program_code_base62": "0N",
+  "program_code": ".",
+  "contact_name": "J. L. Ortiz",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. L. Ortiz"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 24,
+  "program_code_base62": "0O",
+  "program_code": "/",
+  "contact_name": "M. E. Brown",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. E. Brown"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 25,
+  "program_code_base62": "0P",
+  "program_code": "[",
+  "contact_name": "M. Kretlow",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. Kretlow"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 26,
+  "program_code_base62": "0Q",
+  "program_code": "\\",
+  "contact_name": "R. J. Bouma",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "R. J. Bouma"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 27,
+  "program_code_base62": "0R",
+  "program_code": "]",
+  "contact_name": "Q. Ye",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "Q. Ye   [Q.-z. Ye]"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 28,
+  "program_code_base62": "0S",
+  "program_code": "^",
+  "contact_name": "F. Fratev",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "F. Fratev"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 29,
+  "program_code_base62": "0T",
+  "program_code": "_",
+  "contact_name": "S. Foglia",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "S. Foglia"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 30,
+  "program_code_base62": "0U",
+  "program_code": "`",
+  "contact_name": "A. Odasso",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. Odasso"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 31,
+  "program_code_base62": "0V",
+  "program_code": "{",
+  "contact_name": "P. Thomas",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. Thomas"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 32,
+  "program_code_base62": "0W",
+  "program_code": "|",
+  "contact_name": "N. D. Diaz",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "N. D. Diaz [N. D. D\\'iaz, N. D. D/'iaz]"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 33,
+  "program_code_base62": "0X",
+  "program_code": "}",
+  "contact_name": "P. Sicoli",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. Sicoli"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 34,
+  "program_code_base62": "0Y",
+  "program_code": "~",
+  "contact_name": "L. Grazzini",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "L. Grazzini"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 35,
+  "program_code_base62": "0Z",
+  "program_code": ":",
+  "contact_name": "J. Murtagh",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Murtagh"
+ },
+ {
+  "observatory_code": "260",
+  "program_code_progressive_number": 36,
+  "program_code_base62": "0a",
+  "program_code": ";",
+  "contact_name": "C. O. Chandler",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "C. O. Chandler"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "C. Gregg",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS, R. Wainscoat, M. Huber, R. Weryk, Y. Ramanjooloo, J. Fairlamb, C. Gregg"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "J. Fairlamb",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS, R. Wainscoat, M. Huber, R. Weryk, Y. Ramanjooloo, J. Fairlamb"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "M. Granvik",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. Granvik"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "M. Huber",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS, R. Wainscoat, M. Huber, R. Weryk, Y. Ramanjooloo, J. Fairlamb"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "N. Primak",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "N. Primak"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "P. S. MOPS",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS, R. Wainscoat, M. Huber, R. Weryk, Y. Ramanjooloo, J. Fairlamb"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "R. Wainscoat",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS, R. Wainscoat, M. Huber, R. Weryk, Y. Ramanjooloo, J. Fairlamb"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "R. Weryk",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS, R. Wainscoat, M. Huber, R. Weryk, Y. Ramanjooloo, J. Fairlamb"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "T. Goggia",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "T. Goggia"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "Y. Ramanjooloo",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS, R. Wainscoat, M. Huber, R. Weryk, Y. Ramanjooloo, J. Fairlamb"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 1,
+  "program_code_base62": "01",
+  "program_code": "1",
+  "contact_name": "P. S. MOPS1",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS1"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 2,
+  "program_code_base62": "02",
+  "program_code": "2",
+  "contact_name": "P. S. MOPS2",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS2"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 3,
+  "program_code_base62": "03",
+  "program_code": "3",
+  "contact_name": "P. S. MOPS3",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS3"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 4,
+  "program_code_base62": "04",
+  "program_code": "4",
+  "contact_name": "P. S. MOPS4",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS4"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 5,
+  "program_code_base62": "05",
+  "program_code": "5",
+  "contact_name": "P. S. MOPS5",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS5"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 6,
+  "program_code_base62": "06",
+  "program_code": "6",
+  "contact_name": "P. S. MOPS6",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS6"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 7,
+  "program_code_base62": "07",
+  "program_code": "7",
+  "contact_name": "P. S. MOPS7",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS7"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 8,
+  "program_code_base62": "08",
+  "program_code": "8",
+  "contact_name": "P. S. MOPS8",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. MOPS8"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 9,
+  "program_code_base62": "09",
+  "program_code": "9",
+  "contact_name": "P. Miller",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. Miller"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 9,
+  "program_code_base62": "09",
+  "program_code": "9",
+  "contact_name": "P. S. IASC",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. S. IASC"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 10,
+  "program_code_base62": "0A",
+  "program_code": "!",
+  "contact_name": "P. VanWylen",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. VanWylen"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 11,
+  "program_code_base62": "0B",
+  "program_code": "\"",
+  "contact_name": "J. Zhang",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Zhang"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 12,
+  "program_code_base62": "0C",
+  "program_code": "#",
+  "contact_name": "H. S. Hoshizaki",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "H. S. Hoshizaki"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 13,
+  "program_code_base62": "0D",
+  "program_code": "$",
+  "contact_name": "C.-K. Chang",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "C.-K. Chang"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 14,
+  "program_code_base62": "0E",
+  "program_code": "%",
+  "contact_name": "S. Deen",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "S. Deen"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 15,
+  "program_code_base62": "0F",
+  "program_code": "&",
+  "contact_name": "C. O. Chandler",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "C. O. Chandler"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 16,
+  "program_code_base62": "0G",
+  "program_code": "'",
+  "contact_name": "K. Sarneczky",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "K. Sarneczky"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 17,
+  "program_code_base62": "0H",
+  "program_code": "(",
+  "contact_name": "J. Murtagh",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Murtagh"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 18,
+  "program_code_base62": "0I",
+  "program_code": ")",
+  "contact_name": "A. Heinze",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. N. Heinze [A. Heinze], R. Strauss"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 18,
+  "program_code_base62": "0I",
+  "program_code": ")",
+  "contact_name": "A. N. Heinze",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. N. Heinze [A. Heinze], R. Strauss"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 18,
+  "program_code_base62": "0I",
+  "program_code": ")",
+  "contact_name": "R. Strauss",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. N. Heinze [A. Heinze], R. Strauss"
+ },
+ {
+  "observatory_code": "F51",
+  "program_code_progressive_number": 19,
+  "program_code_base62": "0J",
+  "program_code": "*",
+  "contact_name": "T. Han",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "T. Han"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 1,
+  "program_code_base62": "01",
+  "program_code": "1",
+  "contact_name": "D. Trilling",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "D. Trilling"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 2,
+  "program_code_base62": "02",
+  "program_code": "2",
+  "contact_name": "S. S. Sheppard",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "S. Sheppard    [S. S. Sheppard]"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 3,
+  "program_code_base62": "03",
+  "program_code": "3",
+  "contact_name": "M. Micheli",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. Micheli"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 4,
+  "program_code_base62": "04",
+  "program_code": "4",
+  "contact_name": "A. N. Heinze",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. N. Heinze"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 5,
+  "program_code_base62": "05",
+  "program_code": "5",
+  "contact_name": "L. Allen",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "L. Allen"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 6,
+  "program_code_base62": "06",
+  "program_code": "6",
+  "contact_name": "D. A. Cameron",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "D. A. Cameron"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 7,
+  "program_code_base62": "07",
+  "program_code": "7",
+  "contact_name": "D. Gerdes",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "D. Gerdes"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 8,
+  "program_code_base62": "08",
+  "program_code": "8",
+  "contact_name": "S. Sonnett",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "S. Sonnett"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 9,
+  "program_code_base62": "09",
+  "program_code": "9",
+  "contact_name": "D. James",
+  "additional_coinvestigators": "J. Bauer",
+  "contact_name_latex": "J. Bauer  [D. James]"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 9,
+  "program_code_base62": "09",
+  "program_code": "9",
+  "contact_name": "J. Bauer",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Bauer  [D. James]"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 10,
+  "program_code_base62": "0A",
+  "program_code": "!",
+  "contact_name": "F. Valdes",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "F. Valdes"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 11,
+  "program_code_base62": "0B",
+  "program_code": "\"",
+  "contact_name": "J. Pena",
+  "additional_coinvestigators": "J. Pena Z.",
+  "contact_name_latex": "J. Pena Z. [J. P\\'ena Z.]"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 11,
+  "program_code_base62": "0B",
+  "program_code": "\"",
+  "contact_name": "J. Pena Z.",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Pena Z. [J. P\\'ena Z.]"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 12,
+  "program_code_base62": "0C",
+  "program_code": "#",
+  "contact_name": "R. S. McMillan",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "R. S. McMillan"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 13,
+  "program_code_base62": "0D",
+  "program_code": "$",
+  "contact_name": "J. B. Kalmbach",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. B. Kalmbach"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 14,
+  "program_code_base62": "0E",
+  "program_code": "%",
+  "contact_name": "O. Vaduvescu",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "O. Vaduvescu"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 15,
+  "program_code_base62": "0F",
+  "program_code": "&",
+  "contact_name": "S. Deen",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "S. Deen"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 16,
+  "program_code_base62": "0G",
+  "program_code": "'",
+  "contact_name": "H.-W. Lin",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "H.-W. Lin"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 17,
+  "program_code_base62": "0H",
+  "program_code": "(",
+  "contact_name": "P. H. Bernardinelli",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. H. Bernardinelli"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 18,
+  "program_code_base62": "0I",
+  "program_code": ")",
+  "contact_name": "W. Falla",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "W. Falla"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 19,
+  "program_code_base62": "0J",
+  "program_code": "*",
+  "contact_name": "L. Markwardt",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "L. Markwardt"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 20,
+  "program_code_base62": "0K",
+  "program_code": "+",
+  "contact_name": "M. T. Penny",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. T. Penny"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 21,
+  "program_code_base62": "0L",
+  "program_code": ",",
+  "contact_name": "M. Thevenot",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. Thevenot"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 22,
+  "program_code_base62": "0M",
+  "program_code": "-",
+  "contact_name": "G. Bernstein",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "G. Bernstein"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 23,
+  "program_code_base62": "0N",
+  "program_code": ".",
+  "contact_name": "S. Troost",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "S. Troost"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 24,
+  "program_code_base62": "0O",
+  "program_code": "/",
+  "contact_name": "K. Ly",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "K. Ly"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 25,
+  "program_code_base62": "0P",
+  "program_code": "[",
+  "contact_name": "J. Farias",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Farias"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 26,
+  "program_code_base62": "0Q",
+  "program_code": "\\",
+  "contact_name": "C. M. Foster",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "C. M. Foster"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 27,
+  "program_code_base62": "0R",
+  "program_code": "]",
+  "contact_name": "D. J. Tholen",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "D. J. Tholen"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 28,
+  "program_code_base62": "0S",
+  "program_code": "^",
+  "contact_name": "P. Bernardinelli",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. Bernardinelli"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 29,
+  "program_code_base62": "0T",
+  "program_code": "_",
+  "contact_name": "A. Drlica-Wagner",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. Drlica-Wagner"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 30,
+  "program_code_base62": "0U",
+  "program_code": "`",
+  "contact_name": "D. Daelman",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "D. Daelman"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 31,
+  "program_code_base62": "0V",
+  "program_code": "{",
+  "contact_name": "K. Sarneczky",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "K. Sarneczky [K. S\\'arneczky]"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 32,
+  "program_code_base62": "0W",
+  "program_code": "|",
+  "contact_name": "J. Moeyens",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Moeyens"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 33,
+  "program_code_base62": "0X",
+  "program_code": "}",
+  "contact_name": "M. Brucker",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. Brucker"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 34,
+  "program_code_base62": "0Y",
+  "program_code": "~",
+  "contact_name": "T. Linder",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "T. Linder"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 35,
+  "program_code_base62": "0Z",
+  "program_code": ":",
+  "contact_name": "S. Kurti",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "S. Kurti [S. K\\\"urti]"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 36,
+  "program_code_base62": "0a",
+  "program_code": ";",
+  "contact_name": "P. VanWylen",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. VanWylen"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 37,
+  "program_code_base62": "0b",
+  "program_code": "<",
+  "contact_name": "A. Coffinet",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. Coffinet"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 38,
+  "program_code_base62": "0c",
+  "program_code": "=",
+  "contact_name": "L. Hudin",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "L. Hudin"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 39,
+  "program_code_base62": "0d",
+  "program_code": ">",
+  "contact_name": "E. O. Mendes",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "E. O. Mendes"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 40,
+  "program_code_base62": "0e",
+  "program_code": "?",
+  "contact_name": "Z. Chen",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "Z. Chen"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 41,
+  "program_code_base62": "0f",
+  "program_code": "@",
+  "contact_name": "H. S. Hoshizaki",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "H. S. Hoshizaki"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 42,
+  "program_code_base62": "0g",
+  "program_code": "A",
+  "contact_name": "H. A. Guler",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "H. A. Guler"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 43,
+  "program_code_base62": "0h",
+  "program_code": "B",
+  "contact_name": "M. Suzuki",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. Suzuki"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 44,
+  "program_code_base62": "0i",
+  "program_code": "C",
+  "contact_name": "P. Thomas",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "P. Thomas"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 45,
+  "program_code_base62": "0j",
+  "program_code": "D",
+  "contact_name": "J. Zhao",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Zhao"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 46,
+  "program_code_base62": "0k",
+  "program_code": "E",
+  "contact_name": "J. Zhang",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Zhang"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 47,
+  "program_code_base62": "0l",
+  "program_code": "F",
+  "contact_name": "G. Sun",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "G. Sun"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 48,
+  "program_code_base62": "0m",
+  "program_code": "G",
+  "contact_name": "W. Zhou",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "W. Zhou"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 49,
+  "program_code_base62": "0n",
+  "program_code": "H",
+  "contact_name": "H. Fukuyama",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "H. Fukuyama"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 50,
+  "program_code_base62": "0o",
+  "program_code": "I",
+  "contact_name": "C. Kafu",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "C. Kafu"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 51,
+  "program_code_base62": "0p",
+  "program_code": "J",
+  "contact_name": "A. Lowe",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "A. Lowe"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 52,
+  "program_code_base62": "0q",
+  "program_code": "K",
+  "contact_name": "W. Robledo",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "W. Robledo"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 53,
+  "program_code_base62": "0r",
+  "program_code": "L",
+  "contact_name": "J. Kleyna",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Kleyna"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 54,
+  "program_code_base62": "0s",
+  "program_code": "M",
+  "contact_name": "U. Konohoshi",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "U. Konohoshi"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 55,
+  "program_code_base62": "0t",
+  "program_code": "N",
+  "contact_name": "S. Cheng",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "S. Cheng"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 56,
+  "program_code_base62": "0u",
+  "program_code": "O",
+  "contact_name": "M. Belyakov",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. Belyakov"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 57,
+  "program_code_base62": "0v",
+  "program_code": "P",
+  "contact_name": "F. Ocana",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "F. Oca\\~na"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 58,
+  "program_code_base62": "0w",
+  "program_code": "Q",
+  "contact_name": "C. O. Chandler",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "C. O. Chandler"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 59,
+  "program_code_base62": "0x",
+  "program_code": "R",
+  "contact_name": "R. Oki",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "R. Oki"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 60,
+  "program_code_base62": "0y",
+  "program_code": "S",
+  "contact_name": "J. Cody",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Cody"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 61,
+  "program_code_base62": "0z",
+  "program_code": "T",
+  "contact_name": "J. Murtagh",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Murtagh"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 62,
+  "program_code_base62": "10",
+  "program_code": "U",
+  "contact_name": "M. Juric",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. Juric"
+ },
+ {
+  "observatory_code": "W84",
+  "program_code_progressive_number": 63,
+  "program_code_base62": "11",
+  "program_code": "V",
+  "contact_name": "J. Wolk",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Wolk"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 0,
+  "program_code_base62": "00",
+  "program_code": "0",
+  "contact_name": "V. Rubin PreopsLSSTCam",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "V. Rubin PreopsLSSTCam"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 1,
+  "program_code_base62": "01",
+  "program_code": "1",
+  "contact_name": "V. Rubin PreopsComCam",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "V. Rubin PreopsComCam"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 2,
+  "program_code_base62": "02",
+  "program_code": "2",
+  "contact_name": "V. Rubin LSST",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "V. Rubin LSST"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 3,
+  "program_code_base62": "03",
+  "program_code": "3",
+  "contact_name": "B. Engebreth",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "B. Engebreth"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 4,
+  "program_code_base62": "04",
+  "program_code": "4",
+  "contact_name": "C. O. Chandler",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "C. O. Chandler"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 5,
+  "program_code_base62": "05",
+  "program_code": "5",
+  "contact_name": "J. Murtagh",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Murtagh"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 6,
+  "program_code_base62": "06",
+  "program_code": "6",
+  "contact_name": "K. B. Mod",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "K. B. Mod"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 7,
+  "program_code_base62": "07",
+  "program_code": "7",
+  "contact_name": "M. K. McLeod",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "M. K. McLeod"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 8,
+  "program_code_base62": "08",
+  "program_code": "8",
+  "contact_name": "I. Chow",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "I. Chow"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 9,
+  "program_code_base62": "09",
+  "program_code": "9",
+  "contact_name": "B. Asteroid Institute ADAM Community",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "B. Asteroid Institute ADAM Community"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 10,
+  "program_code_base62": "0A",
+  "program_code": "!",
+  "contact_name": "V. G. Gurkan",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "V. G. Gurkan"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 11,
+  "program_code_base62": "0B",
+  "program_code": "\"",
+  "contact_name": "B. Asteroid Institute ADAM Internal",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "B. Asteroid Institute ADAM Internal"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 12,
+  "program_code_base62": "0C",
+  "program_code": "#",
+  "contact_name": "T. Cunningham",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "T. Cunningham"
+ },
+ {
+  "observatory_code": "X05",
+  "program_code_progressive_number": 13,
+  "program_code_base62": "0D",
+  "program_code": "$",
+  "contact_name": "J. Wolk",
+  "additional_coinvestigators": null,
+  "contact_name_latex": "J. Wolk"
+ }
+]
