@@ -289,11 +289,52 @@ if it is `*`, the same station (a grant of `X05` covers `X05` and `X05/04`), or 
 grant of `X05/04` covers `X05/04`, and not `X05`).
 
 The program is the signer's word, as the `stn` is the file's maker's: no verifier looks a program up. A signer
-works it out when it signs, from the MPC's list of program codes and the block's `submitter` (as the MPC assigns
-programs), and names it in the scope. A recipient can compare it with its own assignment.
+works it out when it signs (Signing) and names it in the scope. A recipient can compare it with its own
+assignment.
 
-A signer should not sign a file a verifier would call malformed, nor claims or a scope its grants do not cover:
-`ades-sign sign`, given the key list, refuses both, and prints the observations each claim will vouch for.
+## Signing
+
+`ades-sign sign` checks a signature before it makes it, so that a signer does not sign by mistake what it does not
+mean to, or what will not count. It uses the key list as `ades-sign verify` does (the registry, with its cache and
+fetch rules, or `--keylist`; `--offline`), and refuses, signing nothing, unless:
+
+1. the key is in the key list, and not expired or retired. (A key not yet active is signed with, and warned of:
+   its signatures count once it is.)
+2. the file is not malformed (Observations), and every signature already in it is valid: one that is not means the
+   file changed since it was signed, and the earlier signers would have to sign again.
+3. every claim is defined in the key list, and the signer is granted each claim for each scope item (Observations:
+   covers).
+4. the scope names at least one of the file's stations, and, for each station it names programs for, exactly the
+   programs the file's observations of that station have (below), where they are known: a signature vouches for all
+   of a station's observations, whatever their program, so naming fewer would vouch for observations of a program
+   the signer did not mean.
+
+It warns, and signs, if a `file` claim's scope leaves out some of the file's observations (such a claim can meet no
+requirement), naming them. It prints what the signature will vouch for: for each claim, the observations, by
+station. `--dry-run` does all of this and signs nothing. `--force` signs despite a refusal of steps 2 to 4, with a
+warning: to sign before a grant is made (the scope is signed, so the signature counts once it is), say.
+
+`--scope` gives the scope. `--scope auto` takes the scope the file implies (below), keeps the items the signer's
+grants cover, and prints the others, with why they were left out; it refuses if none is left, or if it would keep
+some of a station's programs and leave out others (step 4). A scope given explicitly is never trimmed.
+
+`ades-sign scope FILE` prints the scope a file implies, and why: for each block's station, the program of its
+observations. That is the observations' `prog` field, where they have one that is not blank; otherwise the program
+the MPC's list of program codes gives for the block's station and the `name` of its `submitter`, matched exactly
+against the list's `contact_name` (as the MPC assigns programs; the list's `program_code_base62` is the program). A
+block's station is named bare, with why, if its block has no submitter, or the list has no entry for it, or entries
+of more than one program.
+
+The list of program codes is fetched from `https://minorplanetcenter.net/static/downloadable-files/program_codes.json`
+(or the URL `ADES_SIGN_PROGRAMS` names) and cached with the key list (Fetching and the cache): at most once a run,
+when it is not cached or was fetched 7 days ago or more, or when a station and submitter are not in it and it was
+fetched an hour ago or more, asking whether it changed (with the cached copy's `ETag`). If it cannot be fetched, the
+cached copy is used, with a warning; with none, every station is named bare. With `--offline` only the cached copy is
+used. Only signing uses it: verifying never does.
+
+The library's `sign` makes a signature without these checks (tests need signatures that would not count); a program
+that signs with it should check first, as the command does, with the library's `planned`, which returns the
+checks' results without signing.
 
 ## Verification
 
