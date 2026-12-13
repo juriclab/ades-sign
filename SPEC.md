@@ -166,8 +166,8 @@ host and HTTPS.
 
 ### Fetching and the cache
 
-Without `--keylist`, `ades-sign verify` uses the registry at the URL built into it, unless `ADES_SIGN_REGISTRY`
-names another. It keeps the list it last fetched in a cache (`$XDG_CACHE_HOME/ades-sign/`, by default
+Without `--keylist`, `ades-sign verify` uses the registry built into it, `juriclab/ades-keys`, whose list is
+`https://juriclab.github.io/ades-keys/keys.json`, unless `ADES_SIGN_REGISTRY` names another URL. It keeps the list it last fetched in a cache (`$XDG_CACHE_HOME/ades-sign/`, by default
 `~/.cache/ades-sign/`), with the time of the last fetch and every retirement it has seen.
 
 It fetches the list, at most once a run:
