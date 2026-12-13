@@ -4,7 +4,7 @@
   Keep the two in step, and change SPEC.md first.
 - `src/ades_sign/cli.py` is the `ades-sign` command (sign, verify, keygen); `README.md` is for its users.
 - The package is generic: nothing in it is specific to one survey or signer, except the default key registry
-  (`juriclab/ades-keys`), which serves every signer. Policies, other key lists and any signed notes (who signed,
+  (`juriclab/ades-keys-registry`), which serves every signer. Policies, other key lists and any signed notes (who signed,
   with what settings) belong to the programs that use it.
 - Code style: assume inputs are well formed and fail fast; no workarounds for malformed data. Keep functions small
   and simple. Line length 120 (ruff).

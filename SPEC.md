@@ -74,6 +74,7 @@ block.)
 ! line X-ADES-SIG:1:alg:ed25519
 ! line X-ADES-SIG:1:a:time:2026-12-05T18:00:00Z
 ! line X-ADES-SIG:1:a:claims:astrometry-ok photometry-ok
+! line X-ADES-SIG:1:a:scope:X05
 ! line X-ADES-SIG:1:001:<base64>
 ! line X-ADES-SIG:1:002:<base64>
 ! line X-ADES-SIG:2:key:<fingerprint>
@@ -92,13 +93,16 @@ block.)
 - Each signature is a `key` line, an `alg` line, its attribute lines (any number, or none), then its signature
   lines. A signature's lines are contiguous.
 - An attribute line is `X-ADES-SIG:<n>:a:<name>:<value>`. `<name>` is a lowercase letter, then up to 39 lowercase
-  letters, digits and hyphens, and appears once in a signature, but `claims`, which may appear on any number of
-  lines. `<value>` is printable ASCII (space to `~`, colons included) that neither starts nor ends with a space. Two
-  names are defined; any other is shown and not checked:
+  letters, digits and hyphens, and appears once in a signature, but `claims` and `scope`, which may appear on any number
+  of lines. `<value>` is printable ASCII (space to `~`, colons included) that neither starts nor ends with a space.
+  Three names are defined; any other is shown and not checked:
   - `time`: when the signer signed, by its own clock, in UTC: `YYYY-MM-DDTHH:MM:SSZ`.
   - `claims`: what the signer vouches for, as tokens (letters, digits, `.`, `_` and `-`) separated by single
     spaces. The signature's claims are the tokens of all its `claims` lines, so a list too long for one line goes
     on several. The key list says what each claim means and who may make it (Keys).
+  - `scope`: the observations the signer vouches for, as items separated by single spaces: stations (`X05`) or
+    stations and programs (`X05/04`), each once (Keys, Observations). The signature's scope is the items of all its
+    `scope` lines. A signature with claims and no scope vouches for nothing.
 - `<fingerprint>`: 64 hex digits, the SHA-256 of the key's DER SubjectPublicKeyInfo. For a composite key, that of
   RFC 10073 (algorithm `1.3.6.1.5.5.7.6.48`, no parameters; the ML-DSA-65 public key followed by the Ed25519 one).
 - `alg` names the signature's algorithm, so that people reading the file can see it. It is not signed, and it must
@@ -129,150 +133,214 @@ that also says what each claim means, and which claims each signer may make for 
             "linkage-ok": {"kind": "file", "meaning": "The signer vouches that the observations are of one object."}},
  "signers": {"example-survey": {"grants": [{"claims": ["astrometry-ok"], "scope": ["X05"]},
                                            {"claims": ["linkage-ok"], "scope": ["*"]}]}},
- "keys": [{"name": "example-2026a", "signer": "example-survey", "alg": "mldsa65-ed25519-sha512",
+ "keys": [{"name": "example-survey-2026a", "signer": "example-survey", "alg": "mldsa65-ed25519-sha512",
            "public": "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n",
-           "expires": "2028-12-05"}]}
+           "added": "2026-12-13T18:00:00Z", "active": "2026-12-16T18:00:00Z", "expires": "2028-12-05"}]}
 ```
 
 - `format` is 1, the format this statement describes. (ades-sign 0.5 and earlier read an older format, with a
   `role` in each key entry and no signers.)
-- `updated` is when the list was made, in UTC (`YYYY-MM-DDTHH:MM:SSZ`). A registry's list has it (Key registry);
-  any other list may leave it out.
+- `updated` is when the list was made (UTC, `YYYY-MM-DDTHH:MM:SSZ`, as all times here). A registry's list has it
+  (Key registry); any other list may leave it out.
 - `claims` defines every claim a grant can name: its `kind`, `row` (a statement about each observation it is made
   for) or `file` (a statement about all the file's observations together), and its `meaning`, for people. A claim
-  is a token as in Layout.
+  is a token as in Layout. A claim's kind and meaning never change: a new meaning is a new claim
+  (`linkage-ok.2`), so a list cannot change what a signature already made asserts.
 - `signers` names each signer (a lowercase letter, then up to 39 lowercase letters, digits and hyphens) and its
-  `grants`: each grant lists claims and the **scope** they may be made for. A scope item is a station (`X05`: an
-  observatory code, 3 or 4 letters and digits), which covers every program at it; a station and a program
-  (`X05/04`: the program's ADES `prog` value, 2 characters, base 62); or `*`, any observation.
-- `keys` has an entry for each key: its `name`, the `signer` it belongs to, `alg`, `public` key (its
-  SubjectPublicKeyInfo, in PEM) and the date it `expires` (fixed when the key is made); and, once it is retired,
-  the date it was `retired` (absent or null until then). Dates are ISO 8601 (`2028-12-05`), in UTC.
+  `grants`: each grant lists claims and the **scope** they may be made for. A scope item is a station (`X05`),
+  which covers that station with any program; a station and a program (`X05/04`); or `*`, any station.
+- `keys` has an entry for each key: its `name`, which starts with its signer's name and a hyphen; the `signer` it
+  belongs to; `alg`; `public` key (its SubjectPublicKeyInfo, in PEM); when it was `added` to the list, and from
+  when it is `active` (trusted); the date it `expires` (fixed when the key is made, at most two years after it was
+  added); and, once its retirement is set, the date it is `retired` (absent or null until then). Dates are ISO 8601
+  (`2028-12-05`), in UTC.
 
-Each object has exactly the fields shown (`updated` and `retired` optional). A verifier refuses a key list that is
-not so; with a claim that a grant names but `claims` does not define; with a key whose signer is not in `signers`,
-or whose algorithm is not that of its public key; or with a name that appears twice, or a public key that appears
-twice (as a key, or as a part of a composite key). So the parts of a composite key are never keys of their own,
-each fingerprint names one entry, and each name one key.
+A **station** is 3 or 4 letters and digits, compared exactly (`568a` is not `568A`); a **program** is 2 letters
+and digits, the base-62 value ADES `prog` uses (`04`).
 
-A key is **current** until the day it expires or is retired, whichever comes first: a key list, however old, stops
-trusting a key when it expires.
+Each object has exactly the fields shown (`updated` and `retired` optional), and no field twice: a verifier
+refuses JSON with a duplicate member name. A verifier refuses a key list that is not so; with a claim that a grant
+names but `claims` does not define; with a key whose signer is not in `signers`, whose name does not start with
+its signer's, whose algorithm is not that of its public key, or whose Ed25519 public key (or part) is of small
+order; with a signer that has more than 4 keys neither expired nor retired; or with a name that appears twice, or a
+public key that appears twice (as a key, or as a part of a composite key). So the parts of a composite key are
+never keys of their own, each fingerprint names one entry, and each name one key.
+
+A key is **current** from its `active` time until the day it expires or is retired, whichever comes first: a key
+list, however old, stops trusting a key when it expires.
 
 A private key is kept in a PEM file: a PKCS#8 key, or two (ML-DSA-65 first) for a composite. It is encrypted with
-a passphrase (PBES2: scrypt with N = 2^17, r = 8, p = 1, and AES-256-CBC), unless made without one.
+a passphrase (PBES2: scrypt with N = 2^17, r = 8, p = 1, and AES-256-CBC), unless made without one. A signer
+should have two current keys: one in use, and one held offline to take over if the first is lost or retired.
 
 ## Key registry
 
 A **key registry** publishes one key list for many signers, kept apart from the software that verifies with it.
-ades-sign's is `juriclab/ades-keys-registry`, a git repository:
+ades-sign's is `juriclab/ades-keys-registry`, a git repository on GitHub:
 
 - `claims.json`: the claims, as in the key list.
 - `signers/<signer>/signer.json`: the signer's `grants`, as in the key list, and its `managers`, the GitHub
-  accounts that may change its keys.
+  accounts that keep its keys, each by `login` and numeric `id`.
 - `signers/<signer>/keys.json`: the signer's key entries, without `signer` (the directory says it).
 
-The registry's maintainers decide the claims, the signers, their grants and their managers: a change to
-`claims.json` or a `signer.json` needs a maintainer's review. A signer's managers keep its keys: a pull request
-that changes only `signers/<signer>/keys.json` is merged without review if
+### Changes
 
-- its author is one of that signer's managers;
-- every entry of the file it replaces is in it, unchanged but for a `retired` date added: entries are never
-  removed or edited, and a key leaves the list only by being retired; and
+The registry's **maintainers** decide the claims, the signers, their grants and their managers: a change to
+`claims.json` or a `signer.json` needs a maintainer's review. A maintainer adds a manager by `login`; CI records
+its `id`, and refuses any `signer.json` in which a manager's login and id no longer name the same account (a
+renamed account is updated by a maintainer). CI also refuses a change to a claim's kind or meaning, or the removal
+of a claim.
+
+A signer's **managers** keep its keys, by pull requests that change only `signers/<signer>/keys.json`:
+
+- **Adding a key.** A manager adds the entry, without `added` or `active`. CI sets `added` to the time of the merge
+  and `active` to 3 days later: until then no verifier trusts the key, and anyone who sees it should not be there
+  can stop it, by retiring it or by telling a maintainer.
+- **Retiring a key, routinely.** A manager sets `retired` to a date at least 3 days after the day of the merge.
+  Until that date the retirement can be moved or withdrawn, by the same kind of change.
+- **Retiring a key in an emergency** (a key lost or compromised). A manager sets `retired` to the day of the merge
+  or earlier. It takes effect at once and is permanent.
+
+Such a change is merged by CI, without a maintainer, if
+
+- its author is one of the signer's managers (by `id`), and, if the signer has two or more managers, another of
+  them approves it in a GitHub review;
+- it is one of the changes above, and leaves every entry otherwise as it was: entries are never removed, and a
+  `retired` date is changed only while it is still ahead, and only to another date at least 3 days ahead, or none;
+- it is not an emergency retirement, unless another manager approved it;
+- the signer has at least one key already, holds no `*` grant, and keeps at least one key that is neither retired
+  nor expired; and
 - the key list it makes is valid (Keys).
 
-On every merge the registry notifies the signer's managers, builds the key list, sets its `updated`, and publishes
-it at `https://juriclab.github.io/ades-keys-registry/keys.v<format>.json`: `keys.v1.json` for this format. When
-the format changes, the registry publishes the list in each format it still supports, side by side, and a
-verifier fetches the one it reads. A format no longer published stops: a verifier that reads only it fails with an
-error saying to update it.
+Any other change needs a maintainer's review: a signer's first key; any change for a signer with a `*` grant; an
+emergency retirement for a signer with one manager; a change that leaves a signer no key; and a key that must be
+trusted at once (bootstrapping a signer, or replacing a compromised key), which a maintainer merges with `active`
+set to the time of the merge.
 
-A registry is trusted as a whole: whoever can merge to it can add a key or widen a grant. Its trust rests on its
-maintainers, its review rules, its host and HTTPS.
+CI reads the managers and the replaced file from the base branch, merges the commit it checked, and refuses a
+change that renames a file, adds a link or changes a file's mode. It reads the pull request's files as data and
+never runs them. On every merge it notifies the signer's managers and the maintainers (an emergency retirement at
+once), builds the key list, sets its `updated`, and publishes it at
+`https://juriclab.github.io/ades-keys-registry/keys.v<format>.json`: `keys.v1.json` for this format. When the
+format changes, the registry publishes the list in each format it still supports, side by side, and a verifier
+fetches the one it reads. A format no longer published stops: a verifier that reads only it fails with an error
+saying to update it.
+
+A registry is trusted as a whole: whoever can merge to it, or change what its host serves, can add a key or widen a
+grant. The list is not signed; its trust rests on the maintainers, the review rules, GitHub and HTTPS. A recipient
+that wants a smaller trust base, such as the MPC, can verify with its own copy of the list (`--keylist`), updated by
+reviewing the registry's changes.
 
 ### Fetching and the cache
 
 Without `--keylist`, `ades-sign verify` uses the registry built into it, unless `ADES_SIGN_REGISTRY` names
-another (the URL its `keys.v<format>.json` files are under). It keeps the list it last fetched in a cache
-(`$XDG_CACHE_HOME/ades-sign/`, by default `~/.cache/ades-sign/`), with the time of the last fetch and every
-retirement it has seen.
+another (the `https` URL its `keys.v<format>.json` files are under). It keeps, for each registry URL, a cache
+(under `$XDG_CACHE_HOME/ades-sign/`, by default `~/.cache/ades-sign/`): the list it last accepted, when it last
+fetched it successfully, and every retirement whose date has passed. It writes the cache atomically, so that
+verifiers running at once never read half of it.
 
-It fetches the list, at most once a run:
+It fetches the list (asking whether it changed, with the cached copy's `ETag`), at most once a run:
 
-- when the cache is empty, or its last fetch was 7 days ago or more;
-- when a signature's fingerprint is not in the cached list, if the last fetch was an hour ago or more (so a
-  file cannot make it fetch on every run).
+- when it has no cache for the URL, or its last successful fetch was an hour ago or more;
+- when a signature's fingerprint is not in the cached list, if it last tried to fetch it 5 minutes ago or more.
+  So a key a maintainer made active at once is trusted within minutes, and a file cannot make it fetch on every
+  run.
 
 A fetched list replaces the cached one only if it is a valid key list, its `updated` is not older than the cached
-list's, and every key retired in the cache is retired in it, on the same date. Otherwise the verifier keeps the
-cached list and fails with an error: the registry, or something between, served an old or altered list. So once a
-verifier has seen a key retired, no list brings it back, and no older list brings back a wider grant.
+list's nor more than 5 minutes ahead of the verifier's clock, and every retirement in the cache whose date has
+passed is in it, on the same date. Otherwise the verifier keeps the cached list and fails with an error: the
+registry, or something between, served an old, future-dated or altered list. A retirement whose date is still
+ahead can change; once its date has passed, no list brings the key back.
 
-If the fetch fails (no network, the host is down), the verifier uses the cached list, if it has one, and warns
-that it could not refresh. If the cached list's `updated` is 30 days old or more, it fails with an error instead:
-a stale list may still trust a key retired since.
+If the fetch fails (no network, the host is down), the verifier uses the cached list and warns that it could not
+refresh. If it has no cache, or its last successful fetch was 30 days ago or more, it fails with an error instead.
 
 With `--offline` it never fetches: it verifies with the cached list, and fails with an error if there is none.
-It warns if that list is 30 days old or more, but verifies.
+It warns if its last successful fetch was 30 days ago or more, but verifies.
 
-The MPC's list of program codes (Observations) is cached the same way, in the same place, from
-`https://minorplanetcenter.net/static/downloadable-files/program_codes.json`. It is needed only when a scope names
-a program, and fetched then, at most once a run: when it is not cached, or was fetched 7 days ago or more (asking
-whether it changed, with the cached copy's `ETag`); or when a station and submitter it is looked up for are not in
-it, if it was fetched an hour ago or more. If it cannot be fetched, the cached copy is used; with none, programs
-are unknown (Observations). With `--offline` only the cached copy is used.
+To recover from a cache that refuses a correct list (after a registry error, say), delete that URL's cache: the
+next run fetches the list afresh, trusting it as given.
 
-`ades-sign verify` reports which list it used (the registry's URL or the `--keylist` file) and, for the registry's,
-its `updated`. With `--keylist` the key list is not fetched, nor its cache read or written, and the list is trusted
-as given.
+`ades-sign verify` reports which list it used (the registry's URL, if it is not the default, or the `--keylist`
+file) and, for a registry's, its `updated`. With `--keylist` nothing is fetched, the cache is neither read nor
+written, and the list is trusted as given.
 
 ## Observations
 
-A grant's scope is checked against the file's **observations**: its Data Records (the lines after a Keyword
-Record, the line of field names), in every block of the file. An observation's **station** is its `stn` field. Its
-**program** is its `prog` field, if it has one and it is not blank; otherwise the program the MPC's list of program
-codes gives for its station and the `name` of its block's `submitter`, matched exactly against the list's
-`contact_name`, as the MPC assigns it. A program is **unknown** if the observation has no `prog`, and its block no
-submitter, or the list has no entry for them, or entries of more than one program.
+A grant's scope is checked against the file's **observations**, which a verifier reads as follows. Any doubt makes
+the file malformed: two programs reading a file must never disagree on its observations.
 
-A station scope (`X05`) covers every observation of that station, whatever its program; a program scope (`X05/04`)
-covers those of that station whose program is known and is that one; `*` covers every observation.
+- A **context record** is a line that starts with `#` or `!`. A **keyword record** is any other line whose
+  `|`-separated fields all start with a lowercase letter; every other line is a **data record**. A field is what
+  lies between `|`s, with leading and trailing spaces (0x20, and no other byte) removed.
+- Each data record belongs to the last keyword record before it, and has exactly as many fields as it. A data
+  record before any keyword record makes the file malformed.
+- A keyword record names `stn` exactly once, and no field twice; one that does not (radar, with `trx` and `rcv`)
+  makes the file malformed: this version does not cover it.
+- An observation is a data record. Its **station** is its `stn` field, which must be a station (Keys).
+- A file with a carriage return, or an empty or blank line, is malformed.
 
-A file with no observation is invalid.
+Observations may be in one block or several, and need not match their block's `mpcCode`: the verifier uses `stn`,
+and never the header. A recipient that files observations by `mpcCode` should check they agree.
+
+A signature's **scope** attribute (Layout) names the observations it vouches for: a station item (`X05`) or a
+station-and-program item (`X05/04`) names the observations of that station. A grant item **covers** a scope item
+if it is `*`, the same station (a grant of `X05` covers `X05` and `X05/04`), or the same station and program (a
+grant of `X05/04` covers `X05/04`, and not `X05`).
+
+The program is the signer's word, as the `stn` is the file's maker's: no verifier looks a program up. A signer
+works it out when it signs, from the MPC's list of program codes and the block's `submitter` (as the MPC assigns
+programs), and names it in the scope. A recipient can compare it with its own assignment.
+
+A signer should not sign a file a verifier would call malformed, nor claims or a scope its grants do not cover:
+`ades-sign sign`, given the key list, refuses both, and prints the observations each claim will vouch for.
 
 ## Verification
 
 1. If the file is malformed, or has no observation, it is **invalid**.
 2. Each signature is checked on its own. It is valid if its fingerprint is in the key list, its `alg` line names
    that key's algorithm, and it verifies (over the digest it signs, its attributes included) with the list's public
-   key and algorithm. The algorithm used is always the list's: the `alg` line is only checked against it.
-3. A valid signature by a current key **vouches** a claim for an observation if it claims it and its signer has a
-   grant of that claim whose scope covers the observation. A claim a signature makes that no grant of its signer
-   covers (or that the list does not define) is reported as not granted, and vouches for nothing.
-4. A **policy** names the claims required, each optionally from given signers and with given algorithms. A `row`
-   claim is met if every observation of the file is vouched for by some signature (the same one, or different
-   ones: an observatory's for its own observations, say). A `file` claim is met only if one signature vouches for
-   every observation of the file.
-5. The file is **valid** if and only if every requirement of the policy is met. The default policy requires one
-   valid signature by a current key of the list, whatever it claims.
-6. The verifier reports each signature, and for each requirement whether it is met and, if it is not, the
-   observations no signature vouches for (by line number).
+   key and algorithm. The algorithm used is always the list's: the `alg` line is only checked against it. Ed25519
+   is checked as RFC 8032 (section 5.1.7) states, with the scalar `S` less than the group order.
+3. A valid signature by a current key **vouches** a claim for an observation if it claims it; its scope names the
+   observation's station; and every scope item for that station is covered by a grant of that claim to its signer.
+   So a signature vouches only where what it signed and what it is granted overlap: a grant widened later does not
+   extend what earlier signatures vouched for, and a signature naming programs for a station vouches for that
+   station only if each of them is granted. All of a signature's claims have its one scope; a signer that vouches
+   for different observations with different claims signs twice.
+4. A **policy** names the claims required, each optionally from given signers, with given algorithms, or from a
+   signature whose `time` is at most `max_age` days old (and not more than 5 minutes ahead of the verifier's clock; a
+   signature without a `time` does not meet it). A `row` claim is met if every observation of the file is vouched for by
+   some signature that meets the requirement (the same one, or different ones: an observatory's for its own
+   observations, say). A `file` claim is met only if one such signature vouches for every observation.
+5. The file is **valid** if and only if every requirement of the policy is met. There is no default policy: a
+   verdict needs one.
+6. Every claim a signature makes that no grant of its signer covers, or that the list does not define, is reported
+   as not granted, and vouches for nothing. A signature by an unknown key is reported as unknown, with its
+   attributes marked as unauthenticated.
 
 One signature may meet several requirements. So stripping a signature a requirement relies on, changing any byte of
 the signed message, changing its `alg` line, attribute lines or base64, or removing half of a composite makes the
 file invalid; adding, removing or renumbering any other signature does not change the result. A signature vouches
-only for the observations its grants cover, though it signs the whole file: an observatory that signs a file of
-several stations vouches for its own, and says nothing of the others.
+only for the observations its scope and grants cover, though it signs the whole file: an observatory that signs a
+file of several stations vouches for its own, and says nothing of the others.
 
 A policy is a JSON object whose only field is `require`, a list of requirements; each has a `claim`, and optionally
-`signers` (a list of signers) and `algs` (a list of algorithms), and nothing else:
+`signers` (a list of signers), `algs` (a list of algorithms) and `max_age` (a positive number of days), and nothing
+else:
 
 ```json
 {"require": [{"claim": "astrometry-ok"}, {"claim": "photometry-ok"},
-             {"claim": "linkage-ok"}, {"claim": "mpc-acceptable", "algs": ["mldsa65-ed25519-sha512"]}]}
+             {"claim": "linkage-ok"}, {"claim": "mpc-acceptable", "max_age": 30}]}
 ```
 
 A verifier refuses a policy that is not so, that requires nothing, or that names a claim the key list does not
 define.
+
+Without a policy, a verifier gives a **report** and no verdict: each signature (its key, signer, status, time,
+claims, granted or not, and scope) and, for each claim, which observations valid signatures by current keys vouch
+for, and which none does. `ades-sign verify --json` gives the report, or the verdict with it, as JSON, for other
+programs to read.
 
 A verifier shows any text it takes from a file with its control characters escaped (`\x1b`), so a file cannot
 rewrite what it prints.
@@ -318,16 +386,19 @@ its digest), and no more:
 
 - **Claims are the signer's word.** A claim says what the key's holder vouches for, not that it is so; it is
   worth what the process holding the key is worth. A grant says only that the registry lets that signer vouch for
-  it, for those observations.
+  it, for those observations. The stations are the file's maker's word and the programs the signer's: a signer
+  vouches for the observations as labelled.
 - **No freshness.** A signed file stays valid for as long as its key is current: it can be sent again, any time.
-  A `time` attribute is when the signer says it signed, by its own clock.
+  A `time` attribute is when the signer says it signed, by its own clock; a policy's `max_age` limits how old a
+  signature it relies on may be, for claims about a state that changes.
 - **Retiring a key retires its signatures.** Every file a retired or expired key signed becomes invalid, whenever
   it was signed. That is the point for a compromised key; for a routine change of key, re-sign any file still in
-  transit. Likewise, narrowing a grant takes back what the signer's signatures vouched for outside it.
+  transit. Likewise, narrowing a grant takes back what the signer's signatures vouched for outside it; widening
+  one adds nothing to signatures already made, whose scope is signed.
 - **The key list is trusted as given.** An old copy of a key list brings back the keys it lists, retired since or
-  not, until they expire. Verify with a current list: a registry's cache is at most 7 days old when it can be
-  refreshed, and remembers every retirement it has seen (Key registry). A key retired in the registry stays trusted
-  by a verifier until its next fetch, up to 7 days later.
+  not, until they expire. Verify with a current list: a registry's cache is at most an hour old when it can be
+  refreshed, and remembers every retirement whose date has passed (Key registry). A new key is trusted 3 days after
+  it is added, unless a maintainer makes it active at once.
 - **Post-quantum protection** needs a post-quantum key (`mldsa65-ed25519-sha512` or `ml-dsa-65`), and starts only
   once no current key of the signers a policy relies on is Ed25519 alone and the policy no longer accepts `ed25519`.
 - **The bytes are not unique.** The attribute and signature lines of a signature a requirement relies on are fixed
@@ -340,3 +411,7 @@ its digest), and no more:
 - A signed file must travel as unchanged bytes: a conversion of line endings (CRLF), re-padding or re-wrapping
   breaks every signature. Send it as an attachment, not pasted.
 - A program that rewrites a signed file should remove its signature block: the file it writes is a new one.
+- Several signers sign the same bytes. Whoever assembles a file fixes it before the first signature (the
+  observations, and the comment lines every signer signs); signers then add only their signature lines.
+- A line such as `!  line X-ADES-SIG:` (two spaces) is an ordinary comment, signed like any other: it can mislead
+  only someone reading the file by eye.
