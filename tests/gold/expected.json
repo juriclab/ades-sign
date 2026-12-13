@@ -730,7 +730,7 @@
       "keylist": "keys.json",
       "force": false,
       "result": "refused",
-      "refuse": "malformed: blank line",
+      "refuse": "blank line",
       "note": "A file a verifier would call malformed."
     },
     {

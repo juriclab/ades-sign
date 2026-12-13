@@ -696,7 +696,7 @@ def signings(files, plain):
             AP,
             "X05",
             "refused",
-            refuse="malformed: blank line",
+            refuse="blank line",
             note="A file a verifier would call malformed.",
         ),
         sg(

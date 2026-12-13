@@ -3,7 +3,6 @@
 import base64
 import datetime
 import hashlib
-import json
 import os
 import re
 import textwrap
@@ -37,7 +36,6 @@ PBES2 = bytes.fromhex("2a864886f70d01050d")  # 1.2.840.113549.1.5.13
 SCRYPT = bytes.fromhex("2b06010401da47040b")  # 1.3.6.1.4.1.11591.4.11
 AES256_CBC = bytes.fromhex("60864801650304012a")  # 2.16.840.1.101.3.4.1.42
 SCRYPT_N = 2**17
-DEFAULT_POLICY = {"require": [{}]}  # one valid signature by any current key of the list
 PASSPHRASE = "ADES_SIGN_PASSPHRASE"  # environment variable: the passphrase of encrypted private keys (the command)
 LINE = re.compile(rb"([1-9][0-9]{0,3}):(?:key:([0-9a-f]{64})|alg:([a-z0-9-]{1,40})|([0-9]{3}):([A-Za-z0-9+/=]{1,76})"
                   rb"|a:([a-z][a-z0-9-]{0,39}):([!-~](?:[ -~]*[!-~])?))")  # fmt: skip
@@ -45,8 +43,10 @@ WIDTH = 100  # the ADES limit: characters in a line's value (after "! line ")
 TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")  # the time attribute: when the signer signed, in UTC
 TOKEN = r"[A-Za-z0-9._-]+"  # a claim
 CLAIMS = re.compile(rf"{TOKEN}( {TOKEN})*")  # the claims attribute: tokens, separated by single spaces
+ITEM = r"[A-Za-z0-9]{3,4}(?:/[A-Za-z0-9]{2})?"  # a scope item: a station, or a station and a program
+SCOPE = re.compile(rf"{ITEM}( {ITEM})*")  # the scope attribute: items, separated by single spaces
+LISTS = ("claims", "scope")  # the attributes that may take several lines
 AFTER = {"alg": {"key"}, "a": {"alg", "a"}, "chunk": {"alg", "a", "chunk"}}  # the kinds of line each kind may follow
-ENTRY = {"name", "role", "alg", "public", "expires"}  # the fields every key list entry has; "retired" is optional
 
 
 class Malformed(ValueError):
@@ -72,77 +72,6 @@ class PrivateKey:
     @property
     def fingerprint(self):
         return fingerprint(spki(self.public))
-
-
-@dataclass(frozen=True)
-class Signature:
-    """A signature in a file, as verified."""
-
-    number: int
-    fingerprint: str
-    alg: str  # what its alg line says
-    attrs: tuple  # its attribute lines, ((name, value), ...) in file order, signed with it
-    key: dict | None  # its key's entry in the key list, if listed
-    status: str  # "valid", or why not
-
-    @property
-    def claims(self):
-        """The tokens of all its claims lines."""
-        return tuple(t for name, value in self.attrs if name == "claims" for t in value.split())
-
-
-@dataclass(frozen=True)
-class Requirement:
-    """A requirement of the policy, as verified."""
-
-    require: dict  # the requirement: its role, algorithms and claims, if given
-    candidates: tuple  # the numbers of the valid signatures it accepts
-    met_by: int | None  # the number of the signature that meets it, if the file is valid
-
-
-@dataclass(frozen=True)
-class Verification:
-    """The result of verify."""
-
-    valid: bool
-    error: str | None = None  # why the file is malformed
-    digest: bytes | None = None  # what its signatures sign
-    signatures: tuple = ()
-    requirements: tuple = ()
-    comments: tuple = ()  # the lines of the first "# comment" block before the signature block (str, no line feed)
-
-    def report(self):
-        """The result as lines of text, with any text from the file escaped (printable)."""
-        if self.error:
-            return [f"malformed: {printable(self.error)}"]
-        report = [f"comment: {printable(x)}" for x in self.comments]  # what the signer had to say, signed
-        report.append(f"digest: sha512 {self.digest.hex()}")
-        for i, r in enumerate(self.requirements, 1):
-            role = f"a current {r.require['role']} key" if "role" in r.require else "any current key"
-            want = f"required {i}, {role} ({', '.join(r.require.get('algs', ['any algorithm']))})"
-            want += f" claiming {' '.join(r.require['claims'])}" if "claims" in r.require else ""
-            if r.met_by is not None:
-                got = f"signature {r.met_by} ({describe(self.signature(r.met_by))})"
-            else:
-                got = "not met: no signature of its own, by a key of its own" if r.candidates else "none"
-            report.append(f"{want}: {got}")
-        met = {r.met_by for r in self.requirements}
-        report += [f"other: signature {s.number} ({describe(s)}): {s.status}" for s in self.signatures
-                   if s.number not in met]  # fmt: skip
-        return report
-
-    def signature(self, number):
-        return next(s for s in self.signatures if s.number == number)
-
-
-def describe(s):
-    """A signature, for people: its key's name, role and algorithm (or, if unknown, what the file says), then its
-    attributes."""
-    k = s.key
-    key = f"{k['name']}, {k['role']}, {k['alg']}" if k else f"{s.fingerprint}, alg line {s.alg}"
-    shown = [f"{name} {value}" for name, value in s.attrs if name != "claims"]
-    shown += [f"claims {' '.join(s.claims)}"] if s.claims else []
-    return printable("; ".join([key, *shown]))
 
 
 # Signing
@@ -178,17 +107,18 @@ def signature(parts, d, ctx=CONTEXT):
 
 def attribute_lines(attrs):
     """The attribute lines, ((name, value), ...), of attributes {name: value} (SPEC.md, Layout). The value of claims
-    is a list of tokens (or a string of them, separated by spaces), put on as many lines as it needs. Malformed if a
+    and of scope are lists (or strings of their tokens, separated by spaces), put on as many lines as they need. Malformed if a
     line cannot be one of any signature."""
-    lines = [(name, v) for name, value in attrs.items() for v in (packed(value) if name == "claims" else [value])]
+    lines = [(name, v) for name, value in attrs.items() for v in (packed(value, name) if name in LISTS else [value])]
     for name, value in lines:
         attribute(name, value, f"9999:a:{name}:{value}")  # with the longest number a signature can have
     return tuple(lines)
 
 
-def packed(tokens):
-    """Claims (a list of tokens, or a string of them), in values of claims lines that fit any signature."""
-    width = WIDTH - len("X-ADES-SIG:9999:a:claims:")
+def packed(tokens, name="claims"):
+    """Claims or scope items (a list, or a string of them separated by spaces), in values of lines that fit any
+    signature."""
+    width = WIDTH - len(f"X-ADES-SIG:9999:a:{name}:")
     values = []
     for t in tokens.split() if isinstance(tokens, str) else tokens:
         if values and len(values[-1]) + 1 + len(t) <= width:
@@ -255,79 +185,7 @@ def private_pem(key, passphrase):
     return pem("ENCRYPTED PRIVATE KEY", der(0x30, alg + der(0x04, data)))
 
 
-def key_entry(key, name, role, expires):
-    """The key list's entry for a PrivateKey that expires on a date (ISO 8601)."""
-    public = pem("PUBLIC KEY", spki(key.public)).decode()
-    return {"name": name, "role": role, "alg": key.alg, "public": public, "expires": expires}
-
-
 # Verification
-
-
-def verify(data, keylist, policy=DEFAULT_POLICY, today=None):
-    """The Verification of a PSV file's bytes against a key list (from load_keylist) and a policy (SPEC.md,
-    Verification). ValueError if the policy is not one."""
-    require = checked_policy(policy)["require"]
-    try:
-        lines, block, sigs = parse(data)
-    except Malformed as e:
-        return Verification(False, error=str(e))
-    today = today or utc_today()
-    m = message(data)
-    signatures = tuple(Signature(n, fp, alg, attrs, keylist.get(fp),
-                                 check(signed_digest(m, attrs), alg, sig, keylist.get(fp), today))
-                       for n, (fp, alg, attrs, sig) in sorted(sigs.items()))  # fmt: skip
-    options = [[s for s in signatures if s.status == "valid" and accepts(r, s)] for r in require]
-    met = match(options)
-    requirements = tuple(Requirement(r, tuple(s.number for s in o), met[i] if met else None)
-                         for i, (r, o) in enumerate(zip(require, options, strict=True)))  # fmt: skip
-    comments = tuple(x[:-1].decode(errors="backslashreplace") for x in lines[comment_start(lines) + 1 : block.start]
-                     ) if block else ()  # fmt: skip
-    return Verification(met is not None, None, hashlib.sha512(m).digest(), signatures, requirements, comments)
-
-
-def accepts(requirement, s):
-    """Whether a valid Signature is by a key of the role and an algorithm a policy's requirement accepts, and claims
-    all it requires."""
-    role, alg = s.key["role"], s.key["alg"]
-    return (requirement.get("role", role) == role and alg in requirement.get("algs", ALGS)
-            and set(requirement.get("claims", [])) <= set(s.claims))  # fmt: skip
-
-
-def match(options, taken=()):
-    """A signature number for each requirement (options: the valid Signatures it accepts), no key used twice; or
-    None."""
-    if not options:
-        return []
-    for s in options[0]:
-        if s.fingerprint not in taken:
-            rest = match(options[1:], (*taken, s.fingerprint))
-            if rest is not None:
-                return [s.number, *rest]
-    return None
-
-
-def check(d, alg, sig, entry, today):
-    """A signature's status (alg: its alg line; sig: its bytes): valid, or why not."""
-    if entry is None:
-        return "unknown key"
-    if alg != entry["alg"]:
-        return f"its alg line ({alg}) is not its key's algorithm ({entry['alg']})"
-    try:
-        verify_signature(entry["keys"], d, sig)
-    except (InvalidSignature, ValueError):
-        return f"{entry['alg']} does not verify"
-    if entry["retired"] is not None and entry["retired"] <= today:
-        return f"valid, but its key was retired on {entry['retired']}"
-    if entry["expires"] <= today:
-        return f"valid, but its key expired on {entry['expires']}"
-    return "valid"
-
-
-def current(entry, today=None):
-    """Whether a key (its key list entry) is current on a date (ISO 8601; default: today, in UTC)."""
-    today = today or utc_today()
-    return today < entry["expires"] and (entry["retired"] is None or today < entry["retired"])
 
 
 def verify_signature(keys, d, sig, ctx=CONTEXT):
@@ -344,63 +202,6 @@ def verify_signature(keys, d, sig, ctx=CONTEXT):
     return keys[0].verify(sig, d, ctx)
 
 
-def load_keylist(path):
-    """The key list at path, checked (SPEC.md, Keys): {fingerprint: its entry, with "retired" (None if not given)
-    and its public keys, in order, as "keys"}."""
-    data = json.loads(Path(path).read_text())
-    if not (isinstance(data, dict) and isinstance(data.get("keys"), list)):
-        raise ValueError(f"key list: {path}: not an object with a list of keys")  # noqa: TRY004 (bad data)
-    keys, seen, names = {}, set(), set()
-    for e in data["keys"]:
-        name = e.get("name", "an entry") if isinstance(e, dict) else "an entry"
-        if not (isinstance(e, dict) and ENTRY <= set(e) <= ENTRY | {"retired"}
-                and all(isinstance(e[f], str) for f in ("name", "role", "alg", "public"))):  # fmt: skip
-            raise ValueError(f"key list: {name}: its fields are not {', '.join(sorted(ENTRY))} (and retired)")
-        e = {"retired": None, **e}
-        if e["name"] in names:
-            raise ValueError(f"key list: {name}: a name that appears twice")
-        names.add(e["name"])
-        for f in ("expires", "retired"):
-            if not (e[f] is None and f == "retired") and not iso_date(e[f]):
-                raise ValueError(f"key list: {name}: {f} is not a date (YYYY-MM-DD)")
-        public = from_spki(base64.b64decode("".join(x for x in e["public"].splitlines() if not x.startswith("-----"))))
-        if algorithm(public) != e["alg"]:
-            raise ValueError(f"key list: {name}: its algorithm is not that of its public key")
-        for k in public:
-            if k.public_bytes_raw() in seen:
-                raise ValueError(f"key list: {name}: a public key that appears twice")
-            seen.add(k.public_bytes_raw())
-        keys[fingerprint(spki(public))] = {**e, "keys": public}
-    return keys
-
-
-def load_policy(path):
-    """A policy (SPEC.md, Verification) from a JSON file, checked."""
-    return checked_policy(json.loads(Path(path).read_text()))
-
-
-def checked_policy(policy):
-    """policy, if it is one (SPEC.md, Verification): ValueError if not."""
-    require = policy.get("require") if isinstance(policy, dict) else None
-    if not (isinstance(policy, dict) and set(policy) == {"require"} and isinstance(require, list) and require
-            and all(map(is_requirement, require))):  # fmt: skip
-        raise ValueError(
-            f"policy: not at least one requirement, each of a role, algorithms of {', '.join(ALGS)} and claims"
-        )
-    return policy
-
-
-def is_requirement(r):
-    """Whether r is a policy's requirement: an optional role, optional algorithms (a list of ALGS) and optional
-    claims (a list of tokens)."""
-    if not isinstance(r, dict) or not set(r) <= {"role", "algs", "claims"}:
-        return False
-    algs, claims = r.get("algs", list(ALGS)), r.get("claims", ["any"])
-    return (isinstance(r.get("role", ""), str) and isinstance(algs, list) and bool(algs) and all(a in ALGS for a in algs)
-            and isinstance(claims, list) and bool(claims)
-            and all(isinstance(c, str) and re.fullmatch(TOKEN, c) for c in claims))  # fmt: skip
-
-
 def iso_date(value):
     """Whether value is a date, YYYY-MM-DD."""
     try:
@@ -411,7 +212,12 @@ def iso_date(value):
 
 
 def utc_today():
-    return datetime.datetime.now(datetime.UTC).date().isoformat()
+    return utc_now()[:10]
+
+
+def utc_now():
+    """The time now, in UTC: YYYY-MM-DDTHH:MM:SSZ."""
+    return f"{datetime.datetime.now(datetime.UTC):%Y-%m-%dT%H:%M:%SZ}"
 
 
 def printable(text):
@@ -530,6 +336,9 @@ def attribute(name, value, line):
         raise Malformed(f"attribute time: {value}: not a time YYYY-MM-DDTHH:MM:SSZ")
     if name == "claims" and not CLAIMS.fullmatch(value):
         raise Malformed(f"attribute claims: {value}: not tokens (A-Z, a-z, 0-9, ., _, -) separated by single spaces")
+    if name == "scope" and not SCOPE.fullmatch(value):
+        raise Malformed(f"attribute scope: {value}: not stations (X05) or stations and programs (X05/04), "
+                        "separated by single spaces")  # fmt: skip
 
 
 def iso_time(value):
@@ -577,7 +386,7 @@ def parse(data):
             sigs[n][1] = alg.decode()
         elif name:
             name, value = name.decode(), value.decode()
-            if name != "claims" and any(k == name for k, _ in sigs[n][2]):
+            if name not in LISTS and any(k == name for k, _ in sigs[n][2]):
                 raise Malformed(f"signature {n}: attribute {name} appears twice")
             attribute(name, value, x[len(PREFIX) : -1].decode())
             sigs[n][2].append((name, value))
@@ -585,6 +394,10 @@ def parse(data):
             sigs[n][3].append(chunk)
             if int(k) != len(sigs[n][3]):
                 raise Malformed(f"signature {n}: lines out of order")
+    for n, (_, _, attrs, _, _) in sigs.items():
+        items = [i for k, v in attrs if k == "scope" for i in v.split()]
+        if len(items) != len(set(items)):
+            raise Malformed(f"signature {n}: a scope item appears twice")
     return lines, block, {n: (fp, alg, tuple(attrs), decoded(n, chunks))
                           for n, (fp, alg, attrs, chunks, _) in sigs.items()}  # fmt: skip
 

@@ -278,7 +278,7 @@ the file malformed: two programs reading a file must never disagree on its obser
 - A keyword record names `stn` exactly once, and no field twice; one that does not (radar, with `trx` and `rcv`)
   makes the file malformed: this version does not cover it.
 - An observation is a data record. Its **station** is its `stn` field, which must be a station (Keys).
-- A file with a carriage return, or an empty or blank line, is malformed.
+- A file that is not UTF-8, or has a carriage return, or an empty or blank line, is malformed.
 
 Observations may be in one block or several, and need not match their block's `mpcCode`: the verifier uses `stn`,
 and never the header. A recipient that files observations by `mpcCode` should check they agree.

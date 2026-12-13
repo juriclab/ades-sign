@@ -2,7 +2,7 @@
 
 Signatures embedded in [ADES](https://minorplanetcenter.net/iau/info/ADES.html) PSV files. A signed file carries its
 signatures in its own header, as ordinary ADES comment lines, so it stays valid ADES. Anyone with the signer's public
-key can check, offline, that the file is byte for byte the one that was signed.
+key can check that the file is byte for byte the one that was signed, and which observations each signer vouches for.
 
 [SPEC.md](SPEC.md) states the format, X-ADES-SIG version 1. It supports three algorithms:
 - Ed25519;
@@ -23,67 +23,115 @@ in a process that holds your private key.
 
 ## Use
 
-Make a key. This writes the private key, encrypted, and prints its entry for a key list:
+### Verify
 
 ```sh
-ades-sign keygen example-2026a.pem --name example-2026a --role example-survey
+ades-sign verify obs.signed.psv [--policy policy.json] [--json]
 ```
 
-The key is RFC 10073's composite (`mldsa65-ed25519-sha512`) unless `--alg` names another (`ed25519` or
-`ml-dsa-65`), and expires in two years unless `--expires` says when. The passphrase comes from
+ades-sign checks every signature against the public keys of the registry,
+[juriclab/ades-keys-registry](https://github.com/juriclab/ades-keys-registry). It fetches the registry's list and
+caches it; it fetches it again when the copy is an hour old, or when a file is signed by a key the copy doesn't
+have. `--offline` uses the cached list only. `--keylist keys.json` trusts a list of your own instead.
+
+For each file it prints the comment lines just before the signature block (signed by every signer), the file's
+digest, its observations by station, and each signature: its key and signer, time, claims and scope, and whether it
+is valid.
+
+A signature vouches for its claims only for the observations of the stations its scope names, and only where the
+registry grants its signer those claims for that scope. Without a policy you get this report and no verdict. A policy
+names the claims you require, and optionally from which signers, with which algorithms and how recently (SPEC.md,
+Verification):
+
+```json
+{"require": [{"claim": "astrometry-ok"}, {"claim": "linkage-ok", "signers": ["rubin"], "max_age": 30}]}
+```
+
+With a policy it prints `VALID` or `INVALID`, and for each claim not met, the lines no signature vouches for.
+
+Exit status:
+- 1 if a file is invalid or malformed;
+- 2 on an error, such as a missing file, a bad policy, or a registry list it refuses.
+
+A signed file must travel as unchanged bytes. Converting its line endings breaks every signature.
+
+### Sign
+
+```sh
+ades-sign sign obs.psv obs.psv -k example-2026a.pem --claim astrometry-ok --claim photometry-ok --scope auto
+```
+
+The file must have a `# comment` block, and the signatures go at its end. Each signature signs, along with the file:
+- the time it was made;
+- its claims (`--claim`, repeated as needed), as defined by the registry;
+- its scope: the stations, or stations with their programs (`X05`, `W84/10`), whose observations it vouches for.
+
+`--scope auto` takes the stations and programs found in the file and keeps the ones your signer is granted. A
+station's program comes from its observations' `prog` field, or else from the MPC's list of program codes, matched by
+station and submitter name. `ades-sign scope obs.psv` prints what the file implies.
+
+Before signing, ades-sign checks the file and your grants. It refuses, and signs nothing, when:
+- your key is not in the list, or has expired or been retired;
+- the file is malformed, or an earlier signature in it no longer verifies;
+- a claim is not defined, or not granted to your signer for every item of the scope;
+- the scope names none of the file's stations, or names programs other than those the file has for a station.
+
+`--dry-run` shows what the signature would vouch for and signs nothing. `--force` signs despite the last three
+refusals; use it, for example, before a new grant has reached the registry.
+
+When several organisations vouch for one file, each signs in turn, with its own key, claims and scope. A signature
+covers the whole file, including the signatures before it, so the file must not change between signers.
+
+### Keys
+
+Make a key. This writes the private key, encrypted, and prints its entry for the registry:
+
+```sh
+ades-sign keygen example-2026a.pem --name example-2026a --signer example
+```
+
+The key is RFC 10073's composite (`mldsa65-ed25519-sha512`) unless `--alg` names another (`ed25519` or `ml-dsa-65`).
+It expires in two years, at most, unless `--expires` gives an earlier date. The passphrase comes from
 `ADES_SIGN_PASSPHRASE` or is asked for; `--no-passphrase` writes the key unencrypted.
 
-Put the printed entry in a key list, `keys.json`:
+Add the entry to your signer's file in the registry by pull request. The registry's CI records when the key was added,
+and the key becomes current three days later. Keep two keys, one of them offline, so that losing one leaves you able
+to sign.
 
-```json
-{"keys": [ ...the entry... ]}
-```
+### The cache
 
-Sign a file. The passphrase comes from `ADES_SIGN_PASSPHRASE` or is asked for:
-
-```sh
-ades-sign sign obs.psv obs.signed.psv -k example-2026a.pem --keylist keys.json --claim detections-in-db
-```
-
-The file must have a `# comment` block; the signatures go at its end. Repeat `-k` for more signatures. Each
-signature signs, with the file, attributes of its own: the time it was made and, with `--claim` (repeat it for
-more), what the signer vouches for. Claims are short tokens (letters, digits, `.`, `_`, `-`), on as many lines as they
-need; whoever publishes the key list says what they mean. Another signer can add a signature with claims of its own later, without changing
-the others.
-
-Verify a file:
-
-```sh
-ades-sign verify obs.signed.psv --keylist keys.json [--policy policy.json]
-```
-
-It prints `VALID` or `INVALID` with the comment lines just before the signature block (signed by every signer), the
-file's digest, which identifies the signed file, and every signature found, with its time and claims. It exits with
-status 1 if a file is not valid, and 2 on an error (a missing file, a bad key list or policy). By default a file is
-valid if a current key of the list signed it. A policy can name the signatures required instead, by role, algorithm
-and claims (SPEC.md, Verification):
-
-```json
-{"require": [{"role": "example-survey", "claims": ["detections-in-db"]}]}
-```
-
-A signed file must travel as unchanged bytes. Converting its line endings breaks the signature.
+The lists are cached in `$XDG_CACHE_HOME/ades-sign` (by default `~/.cache/ades-sign`). ades-sign refuses a fetched
+list that is older than the cached one, or that drops a retirement whose date has passed. If the registry is in fact
+right (after a reset, say), delete the cache file named in the error and run again.
 
 ## Library
 
 ```python
 import ades_sign
 
+keys = ades_sign.load_keylist("keys.json", ades_sign.utc_now())
 key = ades_sign.load_private("example-2026a.pem", passphrase)
-signed = ades_sign.sign(open("obs.psv", "rb").read(), [key], {"claims": ["detections-in-db"]})
-result = ades_sign.verify(signed, ades_sign.load_keylist("keys.json"))  # the default policy
+data = open("obs.psv", "rb").read()
+plan = ades_sign.planned(data, key.fingerprint, keys, ["astrometry-ok"], "auto")
+if plan.allowed(force=False):
+    data = ades_sign.sign(data, [key], {"time": ades_sign.utc_now(), "claims": ["astrometry-ok"],
+                                        "scope": list(plan.scope)})
+result = ades_sign.verify(data, keys, {"require": [{"claim": "astrometry-ok"}]})
 print(result.valid, *result.report(), sep="\n")
 ```
 
-`sign` adds only the attributes it is given (`{name: value}`, with `claims` a list of tokens; the command adds
-`time`). `verify` returns a `Verification`: `valid`; `error` (why a file is malformed); the file's `digest`; each
-signature, with its attribute lines and `claims`, key list entry and status; each requirement of the policy and the signature that met it; and the `comments`,
-the lines of the first `# comment` block before the signature block. `report()` gives them as lines of text.
+`planned` runs the checks that the command runs before signing. `sign` checks nothing and adds only the attributes it
+is given. `verify` returns a `Verification`, which holds:
+- `valid`: true, false, or none without a policy;
+- `error`: why a file is malformed;
+- the file's `digest`;
+- the `observations`;
+- each signature, with its claims, scope, key-list entry and status;
+- the `coverage`: the lines each claim is vouched for;
+- each requirement and whether it is met;
+- the `comments`.
+
+`report()` returns them as lines of text and `as_json()` as a dictionary.
 
 ## Development
 
@@ -101,7 +149,7 @@ tag the commit and push the tag: `git tag -a vX.Y.Z -m "ades-sign X.Y.Z" && git 
 `v` and a digit starts the release workflow: it runs the tests, builds (the version is the tag's), checks that, and
 publishes to PyPI through trusted publishing: no token is stored anywhere.
 
-Change SPEC.md first, then the code: `src/ades_sign/core.py` implements it. The tests include RFC 10073's own test
+Change SPEC.md first, then the code: `core.py` (the format), `keylist.py`, `observations.py`, `verification.py`, `signing.py` and `registry.py` implement it. `tests/gold` is a sample of signed files with the expected results; `tests/gold/make.py` regenerates it. The tests include RFC 10073's own test
 vector for the composite (`tests/data/rfc10073-mldsa65-ed25519.json`).
 
 ades-sign started as the signing code of [rubin-sarc-check](https://github.com/lsst-ssp/sarc-guidance), which
