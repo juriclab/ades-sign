@@ -62,8 +62,9 @@ def parser():
     c.add_argument("--offline", action="store_true", help="use only the cached list of program codes")
     c.add_argument("--json", action="store_true", help="print the result as JSON")
 
-    k = sub.add_parser("keygen", help="make a new key and print its entry for a key list")
+    k = sub.add_parser("keygen", help="make a new key and print its entry for the registry's keys.yaml")
     k.add_argument("out", help="write the private key here (a new file)")
+    k.add_argument("--json", action="store_true", help="print its entry for a key list of your own, as JSON")
     k.add_argument("--name", required=True, help="the key's name: its signer's, a hyphen, more (example-2026a)")
     k.add_argument("--signer", required=True, help="its signer in the key list (example)")
     k.add_argument(
@@ -242,11 +243,21 @@ def keygen(a):
     elif password is None:
         return fail(f"keygen: no passphrase: set {core.PASSPHRASE}, run at a terminal, or give --no-passphrase")
     key = core.new_key(a.out, a.alg, password)
-    print(json.dumps(keylist.entry(key, a.name, a.signer, a.expires), indent=2))
+    e = keylist.entry(key, a.name, a.signer, a.expires)
+    print(json.dumps(e, indent=2) if a.json else registry_entry(e), end="\n" if a.json else "")
     print(f"fingerprint: {key.fingerprint}", file=sys.stderr)
-    print(f"Add the entry to signers/{a.signer}/keys.json in the registry (its CI sets added and active); in a key "
-          "list of your own, add them yourself.", file=sys.stderr)  # fmt: skip
+    if a.json:
+        print("Add the entry to your key list, with its added and active times.", file=sys.stderr)
+    else:
+        print(f"Add the entry at the end of signers/{a.signer}/keys.yaml in the registry, by pull request (its CI "
+              "sets added and active).", file=sys.stderr)  # fmt: skip
     return 0
+
+
+def registry_entry(e):
+    """A key's entry in the registry's keys.yaml, indented to add at the end of its list."""
+    public = "".join(f"      {line}\n" for line in e["public"].splitlines())
+    return f"  - name: {e['name']}\n    alg: {e['alg']}\n    public: |\n{public}    expires: {e['expires']}\n"
 
 
 def private_keys(paths):

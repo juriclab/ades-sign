@@ -305,11 +305,17 @@ def test_command_errors(signed, tmp_path, capsys, monkeypatch):
 
 
 def test_keygen(tmp_path, capsys, monkeypatch):
-    """keygen makes a composite key by default, and refuses to write one unencrypted unless told to."""
+    """keygen makes a composite key by default, and refuses to write one unencrypted unless told to. It prints the
+    entry for the registry's keys.yaml, or as JSON for a key list of one's own."""
     monkeypatch.delenv(core.PASSPHRASE, raising=False)
     args = ["keygen", str(tmp_path / "key.pem"), "--name", "example-2026a", "--signer", "example"]
     assert cli.main(args) == 2 and "no passphrase" in capsys.readouterr().err  # stdin is not a terminal here
     assert cli.main([*args, "--no-passphrase"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:4] == ["  - name: example-2026a", f"    alg: {core.COMPOSITE}", "    public: |",
+                         "      -----BEGIN PUBLIC KEY-----"]  # fmt: skip
+    assert lines[-1] == f"    expires: {keylist.in_years(core.utc_today(), 2)}"
+    assert cli.main([*args[:1], str(tmp_path / "second.pem"), *args[2:], "--no-passphrase", "--json"]) == 0
     e = json.loads(capsys.readouterr().out)
     assert e["alg"] == core.COMPOSITE and e["signer"] == "example" and "added" not in e  # the registry's CI adds it
     assert e["expires"] == keylist.in_years(core.utc_today(), 2)

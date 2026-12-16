@@ -94,8 +94,9 @@ The key is RFC 10073's composite (`mldsa65-ed25519-sha512`) unless `--alg` names
 It expires in two years, at most, unless `--expires` gives an earlier date. The passphrase comes from
 `ADES_SIGN_PASSPHRASE` or is asked for; `--no-passphrase` writes the key unencrypted.
 
-Add the entry to your signer's file in the registry by pull request. The registry's CI records when the key was added,
-and the key becomes current three days later. Keep two keys, one of them offline, so that losing one leaves you able
+keygen prints the entry for your signer's `keys.yaml` in the registry (`--json` prints it for a key list of your
+own). Add it there by pull request. The registry's CI records when the key was added, and the key becomes current
+three days later. Keep two keys, one of them offline, so that losing one leaves you able
 to sign.
 
 ### The cache

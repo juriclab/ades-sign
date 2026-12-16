@@ -176,22 +176,41 @@ should have two current keys: one in use, and one held offline to take over if t
 ## Key registry
 
 A **key registry** publishes one key list for many signers, kept apart from the software that verifies with it.
-ades-sign's is `juriclab/ades-keys-registry`, a git repository on GitHub:
+ades-sign's is `juriclab/ades-keys-registry`, a git repository on GitHub. People write its source files, in
+YAML:
 
-- `claims.json`: the claims, as in the key list.
-- `signers/<signer>/signer.json`: the signer's `grants`, as in the key list, and its `managers`, the GitHub
-  accounts that keep its keys, each by `login` and numeric `id`.
-- `signers/<signer>/keys.json`: the signer's key entries, without `signer` (the directory says it).
+- `claims.yaml`: the claims, as in the key list.
+- `signers/<signer>/signer.yaml`: the signer's `grants`, as in the key list, and its `managers`, the GitHub
+  accounts that keep its keys, by login.
+- `signers/<signer>/keys.yaml`: the signer's key entries, without `signer` (the directory says it), `added` or
+  `active` (CI sets them).
+- `MAINTAINERS.yaml`: the registry's maintainers, by login.
+
+The source files are read with no implicit types: every value is a string (`033` is a station, not a number, and
+`2028-12-05` a date's text), and maps, lists and strings are the only values. A file with an anchor, an alias, a
+tag or a key that appears twice is refused. (`*` alone starts an alias: a scope of any station is written `"*"`.)
+
+CI compiles the source files into `compiled/`, which only CI writes:
+
+- `compiled/keys.v<format>.json`: the key list, as published.
+- `compiled/accounts.json`: the numeric id of each maintainer's and manager's account, recorded when its login
+  first appears.
+
+CI compiles after every change to `main`. A key already in the compiled list keeps its `added` and `active`. A new
+key, or one whose public key changed, gets `added` set to the time of the compile and `active` to 3 days later, or
+to the same time if its entry has `active: merge`. The list's `updated` changes only when the rest of it does. CI
+refuses a list that a verifier holding the previous one would refuse (Fetching and the cache), such as one that
+drops a retirement whose date has passed.
 
 ### Changes
 
 The registry's **maintainers** decide the claims, the signers, their grants and their managers: a change to
-`claims.json` or a `signer.json` needs a maintainer's review. A maintainer adds a manager by `login`; CI records
-its `id`, and refuses any `signer.json` in which a manager's login and id no longer name the same account (a
-renamed account is updated by a maintainer). CI also refuses a change to a claim's kind or meaning, or the removal
+`claims.yaml`, a `signer.yaml` or `MAINTAINERS.yaml` needs a maintainer's review. A maintainer adds a manager by
+login; CI records its id, and refuses a change to a `signer.yaml` or `MAINTAINERS.yaml` that names a login whose
+account is no longer the one recorded for it (a maintainer replaces it with the account's new login). CI also refuses a change to a claim's kind or meaning, or the removal
 of a claim.
 
-A signer's **managers** keep its keys, by pull requests that change only `signers/<signer>/keys.json`:
+A signer's **managers** keep its keys, by pull requests that change only `signers/<signer>/keys.yaml`:
 
 - **Adding a key.** A manager adds the entry, without `added` or `active`. CI sets `added` to the time of the merge
   and `active` to 3 days later: until then no verifier trusts the key, and anyone who sees it should not be there
@@ -214,13 +233,13 @@ Such a change is merged by CI, without a maintainer, if
 
 Any other change needs a maintainer's review: a signer's first key; any change for a signer with a `*` grant; an
 emergency retirement for a signer with one manager; a change that leaves a signer no key; and a key that must be
-trusted at once (bootstrapping a signer, or replacing a compromised key), which a maintainer merges with `active`
-set to the time of the merge.
+trusted at once (bootstrapping a signer, or replacing a compromised key), which a maintainer merges with
+`active: merge`.
 
 CI reads the managers and the replaced file from the base branch, merges the commit it checked, and refuses a
-change that renames a file, adds a link or changes a file's mode. It reads the pull request's files as data and
-never runs them. On every merge it notifies the signer's managers and the maintainers (an emergency retirement at
-once), builds the key list, sets its `updated`, and publishes it at
+change that renames a file, adds a link, changes a file's mode or changes `compiled/`. It reads the pull request's
+files as data and never runs them. On every merge it notifies the signer's managers and the maintainers (an
+emergency retirement at once), compiles, and publishes `compiled/keys.v<format>.json` at
 `https://juriclab.github.io/ades-keys-registry/keys.v<format>.json`: `keys.v1.json` for this format. When the
 format changes, the registry publishes the list in each format it still supports, side by side, and a verifier
 fetches the one it reads. A format no longer published stops: a verifier that reads only it fails with an error
